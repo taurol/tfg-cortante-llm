@@ -1,0 +1,11 @@
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-guardar-estado"
+description = "Enables the guardar_estado command without any pre-configured scope."
+commands.allow = ["guardar_estado"]
+
+[[permission]]
+identifier = "deny-guardar-estado"
+description = "Denies the guardar_estado command without any pre-configured scope."
+commands.deny = ["guardar_estado"]

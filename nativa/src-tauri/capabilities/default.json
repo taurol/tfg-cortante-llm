@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "La ventana de la aplicación: solo el modelo en el dispositivo.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "llama:default"
+  ]
+}

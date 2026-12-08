@@ -1,0 +1,37 @@
+Formato de la respuesta
+
+La respuesta puede incluir el razonamiento y los cálculos. Al final tiene que ir un único objeto JSON con estas claves:
+
+{
+  "accion": "calcular" | "aclarar" | "fuera_de_alcance",
+  "norma": "CE" | "NBR" | null,
+  "datos": {
+    "ancho_mm": número,
+    "canto_util_mm": número,
+    "fck_MPa": número,
+    "fyk_MPa": número,
+    "fywk_MPa": número,
+    "armadura_longitudinal_mm2": número
+  } o null,
+  "cortante_kN": número o null,
+  "estribo_colocado": {"diametro_mm": número, "ramas": número, "separacion_mm": número} o {"area_mm2_m": número, "separacion_mm": número} o null,
+  "armadura_mm2_m": número o null,
+  "separacion_max_mm": número o null,
+  "dictamen": "cumple" | "no_cumple" | "redimensionar" | null,
+  "falta": [],
+  "motivo": ""
+}
+
+- "accion": "calcular" si la consulta se resolvió; "aclarar" si falta un dato o hay uno que no cierra; "fuera_de_alcance" si el caso no se puede resolver como una verificación de cortante de la sección.
+- "norma": la norma que se aplicó.
+- "datos": los datos de la sección tal como se leyeron de la consulta, en las unidades que indica cada nombre: ancho del alma y canto útil en mm; resistencia característica del hormigón, del acero longitudinal y del acero de los estribos en MPa; área de la armadura longitudinal traccionada en mm². Obligatorio con "calcular".
+- "cortante_kN": cortante de cálculo en la sección, en kN y en valor absoluto. Es el que da la consulta o el que resulta de las cargas. Obligatorio con "calcular".
+- "estribo_colocado": el estribo que la consulta dice que ya está colocado, con el diámetro en mm, el número de ramas y la separación en mm. Si la consulta lo da como área por metro, sin diámetro, va como {"area_mm2_m": número, "separacion_mm": número}, con el área en mm²/m. null si la consulta no trae un estribo colocado.
+- "armadura_mm2_m": armadura transversal que exige la norma en esa sección (Asw/s), en mm²/m.
+- "separacion_max_mm": separación máxima entre estribos que permite la norma, en mm.
+- "dictamen": "cumple" o "no_cumple" si la consulta trae el estribo colocado; "redimensionar" si la sección no alcanza y hay que cambiarla; null en los demás casos.
+- "falta": solo con "aclarar". Lista de los datos que faltan o no cierran, con estos códigos: norma, ancho, altura, canto_util, hormigon, acero, armadura_longitudinal, cortante, cargas, luz, estribo_colocado.
+- "motivo": una frase. Solo con "aclarar" o "fuera_de_alcance".
+- Los campos que no corresponden quedan en null.
+- Si se usó un ángulo de bielas distinto al de los ajustes de la oficina, agregar "cot_theta" con su valor.
+- Se puede agregar "intermedios": un objeto con los valores intermedios calculados, con las unidades en el nombre.

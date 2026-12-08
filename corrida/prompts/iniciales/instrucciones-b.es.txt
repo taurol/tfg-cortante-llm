@@ -1,0 +1,14 @@
+Instrucciones de trabajo
+
+1. Leer la consulta y sacar estos datos, con sus unidades: la norma que pide, el ancho y la altura de la viga, el canto útil, la resistencia del hormigón, el acero de los estribos y el de las barras longitudinales, la armadura longitudinal, y el cortante de cálculo o, si no lo da, las cargas, el vano y la sección que se verifica. Si la consulta trae el estribo colocado, anotar su diámetro, sus ramas y su separación.
+2. Pasar todos los datos a unidades coherentes antes de calcular.
+3. Si falta un dato necesario, o hay uno que no cierra con los demás o con la norma pedida, no suponerlo: pedir la aclaración y no calcular. Si el caso no es una verificación de cortante de una sección como las que describen los ajustes de la oficina, decirlo y no calcular.
+4. Si la consulta da cargas en lugar del cortante, calcular primero el cortante de cálculo en la sección que se verifica.
+5. Con la norma pedida, verificar en este orden:
+   a. la compresión de las bielas. Si no resiste, hay que redimensionar la sección; poner más estribos no lo resuelve;
+   b. la armadura transversal de cálculo;
+   c. la armadura transversal mínima;
+   d. la armadura exigida, que es la mayor de las dos anteriores;
+   e. la separación máxima entre estribos.
+6. Si la consulta trae el estribo colocado, comparar su armadura por metro con la exigida y su separación con la máxima, y decir si cumple.
+7. Usar los valores por defecto de los ajustes de la oficina, salvo que la consulta diga otra cosa.

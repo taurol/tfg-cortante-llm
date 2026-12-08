@@ -1,0 +1,19 @@
+Somos um escritório de estruturas do Paraguai. Nossos engenheiros escrevem para dimensionar ou verificar ao cisalhamento uma seção de uma viga de concreto armado. Conforme o projeto, usamos o Código Estrutural espanhol de 2021 (CE, Anexo 19) ou a norma brasileira NBR 6118:2023, e cada consulta diz qual. A consulta chega em uma única mensagem, e o engenheiro usa a resposta no projeto.
+
+Esta é a configuração do escritório. Serve para todas as consultas, salvo se a consulta disser outra coisa ou puser um dado em dúvida.
+
+Escopo. Trabalhamos com vigas retangulares de seção constante, biapoiadas, sem força normal, torção ou protensão. Os estribos são verticais e a armadura longitudinal está bem ancorada. Verificamos só a força cortante da seção que a consulta indica, e não a reduzimos por estar perto do apoio.
+
+Valores padrão. Nas duas normas usamos z = 0,9d e γs = 1,15. Com o CE, γc = 1,50, αcc = 1 e cot θ = 2. Com a NBR, γc = 1,40 e o Modelo I. Pode-se usar outro ângulo de bielas que a norma permita, mas a resposta tem de dizer qual.
+
+Cargas. As cargas da consulta já são de cálculo. Não acrescentamos nada a elas: nem majoração, nem peso próprio, nem impacto. Atuam para baixo, e as distâncias são medidas a partir do apoio esquerdo. Se a consulta disser que as cargas ou a força cortante são de serviço, não as majoramos por conta própria: pede-se o valor de cálculo.
+
+Unidades. Quando um dado chega sem unidade, nós o lemos assim, e a resposta diz o que foi considerado. A seção («25x60») está em centímetros; se algum número passar de 200, em milímetros, e se forem decimais menores que 3, em metros. A altura útil vai na unidade da seção. A resistência do concreto está em MPa se o número vai de 20 a 90 e em kgf/cm² se vai de 150 a 900; fora disso, é preciso perguntar. «C25», «C25/30» e «HA-25» são 25 MPa. O aço está em MPa se vai de 250 a 700 e em kgf/cm² se vai de 2500 a 7000. Uma força cortante sem unidade não se lê: é preciso perguntar, porque no escritório ela se escreve em kN e em toneladas.
+
+Altura útil. Se a consulta não dá a altura útil, mas dá a altura, o cobrimento, o diâmetro do estribo e o da barra longitudinal, nós a calculamos como d = h − cobrimento − diâmetro do estribo − metade do diâmetro da barra, com uma só camada, e a resposta diz isso. Se faltar algum desses dados, pede-se a altura útil.
+
+Estribos. Um estribo simples tem 2 ramos e um duplo, 4. Se a consulta der o diâmetro e o espaçamento sem dizer os ramos («8 c/15»), é um estribo simples, de 2 ramos, e a resposta diz isso.
+
+Estribos colocados. «Atende» quer dizer que nessa seção estão em ordem a área de estribos, o espaçamento máximo e as bielas. Não diz nada sobre o resto da viga.
+
+Dados. Se faltar um dado ou algum não fechar, é preciso avisar e pedi-lo. Não se deve supô-lo, porque um valor suposto acaba no projeto como se fosse um dado.

@@ -1,0 +1,232 @@
+{
+  "version": "v4",
+  "calculado": [
+    {
+      "campo": "estado",
+      "unidad": null,
+      "es": "Resultado de la llamada: calculado.",
+      "pt": "Resultado da chamada: calculado."
+    },
+    {
+      "campo": "datos.ancho_mm",
+      "unidad": "mm",
+      "es": "Ancho de la sección.",
+      "pt": "Largura da seção."
+    },
+    {
+      "campo": "datos.canto_util_mm",
+      "unidad": "mm",
+      "es": "Canto útil d de la sección.",
+      "pt": "Altura útil d da seção."
+    },
+    {
+      "campo": "datos.fck_MPa",
+      "unidad": "MPa",
+      "es": "Resistencia característica del hormigón.",
+      "pt": "Resistência característica do concreto."
+    },
+    {
+      "campo": "datos.fyk_MPa",
+      "unidad": "MPa",
+      "es": "Resistencia característica del acero longitudinal.",
+      "pt": "Resistência característica do aço longitudinal."
+    },
+    {
+      "campo": "datos.fywk_MPa",
+      "unidad": "MPa",
+      "es": "Resistencia característica del acero de los estribos.",
+      "pt": "Resistência característica do aço dos estribos."
+    },
+    {
+      "campo": "datos.armadura_longitudinal_mm2",
+      "unidad": "mm²",
+      "es": "Área de la armadura longitudinal traccionada.",
+      "pt": "Área da armadura longitudinal tracionada."
+    },
+    {
+      "campo": "cortante_kN",
+      "unidad": "kN",
+      "es": "Valor absoluto del cortante de cálculo en la sección.",
+      "pt": "Valor absoluto da força cortante de cálculo na seção."
+    },
+    {
+      "campo": "origen_cortante",
+      "unidad": null,
+      "es": "Origen del cortante: consulta o cargas.",
+      "pt": "Origem da força cortante: consulta ou cargas."
+    },
+    {
+      "campo": "estribo_colocado.diametro_mm",
+      "unidad": "mm",
+      "es": "Diámetro del estribo colocado.",
+      "pt": "Diâmetro do estribo colocado."
+    },
+    {
+      "campo": "estribo_colocado.ramas",
+      "unidad": null,
+      "es": "Cantidad de ramas del estribo colocado.",
+      "pt": "Quantidade de ramos do estribo colocado."
+    },
+    {
+      "campo": "estribo_colocado.area_mm2_m",
+      "unidad": "mm²/m",
+      "es": "Área por metro del estribo colocado.",
+      "pt": "Área por metro do estribo colocado."
+    },
+    {
+      "campo": "estribo_colocado.separacion_mm",
+      "unidad": "mm",
+      "es": "Separación del estribo colocado.",
+      "pt": "Espaçamento do estribo colocado."
+    },
+    {
+      "campo": "armadura_colocada_mm2_m",
+      "unidad": "mm²/m",
+      "es": "Armadura transversal colocada por metro.",
+      "pt": "Armadura transversal colocada por metro."
+    },
+    {
+      "campo": "por_norma.*.resistencia_bielas_kN",
+      "unidad": "kN",
+      "es": "Resistencia máxima de las bielas comprimidas.",
+      "pt": "Resistência máxima das bielas comprimidas."
+    },
+    {
+      "campo": "por_norma.*.armadura_calculo_mm2_m",
+      "unidad": "mm²/m",
+      "es": "Armadura transversal de cálculo por metro.",
+      "pt": "Armadura transversal de cálculo por metro."
+    },
+    {
+      "campo": "por_norma.*.armadura_minima_mm2_m",
+      "unidad": "mm²/m",
+      "es": "Armadura transversal mínima por metro.",
+      "pt": "Armadura transversal mínima por metro."
+    },
+    {
+      "campo": "por_norma.*.armadura_exigida_mm2_m",
+      "unidad": "mm²/m",
+      "es": "Armadura transversal exigida por metro.",
+      "pt": "Armadura transversal exigida por metro."
+    },
+    {
+      "campo": "por_norma.*.separacion_max_mm",
+      "unidad": "mm",
+      "es": "Separación máxima admitida entre estribos.",
+      "pt": "Espaçamento máximo admitido entre estribos."
+    },
+    {
+      "campo": "por_norma.*.dictamen",
+      "unidad": null,
+      "es": "Dictamen: cumple, no_cumple, redimensionar o null.",
+      "pt": "Parecer: cumple, no_cumple, redimensionar ou null."
+    },
+    {
+      "campo": "por_norma.*.fallas",
+      "unidad": null,
+      "es": "Verificaciones que no cumplen: armadura, separacion, bielas.",
+      "pt": "Verificações que não atendem: armadura, separacion, bielas."
+    },
+    {
+      "campo": "por_norma.*.estribo_propuesto.diametro_mm",
+      "unidad": "mm",
+      "es": "Diámetro del estribo propuesto.",
+      "pt": "Diâmetro do estribo proposto."
+    },
+    {
+      "campo": "por_norma.*.estribo_propuesto.ramas",
+      "unidad": null,
+      "es": "Cantidad de ramas del estribo propuesto.",
+      "pt": "Quantidade de ramos do estribo proposto."
+    },
+    {
+      "campo": "por_norma.*.estribo_propuesto.separacion_mm",
+      "unidad": "mm",
+      "es": "Mayor separación que cumple para el estribo propuesto.",
+      "pt": "Maior espaçamento que atende para o estribo proposto."
+    },
+    {
+      "campo": "por_norma.*.estribo_propuesto.armadura_mm2_m",
+      "unidad": "mm²/m",
+      "es": "Armadura por metro del estribo propuesto con esa separación.",
+      "pt": "Armadura por metro do estribo proposto com esse espaçamento."
+    }
+  ],
+  "rechazado": [
+    {
+      "campo": "estado",
+      "unidad": null,
+      "es": "Resultado de la llamada: rechazado.",
+      "pt": "Resultado da chamada: rechazado."
+    },
+    {
+      "campo": "causa",
+      "unidad": null,
+      "es": "Código del motivo del rechazo.",
+      "pt": "Código do motivo da recusa."
+    },
+    {
+      "campo": "campo",
+      "unidad": null,
+      "es": "Ruta del dato con error, o null.",
+      "pt": "Caminho do dado com erro, ou null."
+    },
+    {
+      "campo": "mensaje",
+      "unidad": null,
+      "es": "Instrucción breve para corregir la llamada.",
+      "pt": "Instrução breve para corrigir a chamada."
+    }
+  ],
+  "limite": [
+    {
+      "campo": "estado",
+      "unidad": null,
+      "es": "Resultado de la llamada: limite.",
+      "pt": "Resultado da chamada: limite."
+    },
+    {
+      "campo": "mensaje",
+      "unidad": null,
+      "es": "Aviso del límite de 2 llamadas.",
+      "pt": "Aviso do limite de 2 chamadas."
+    }
+  ],
+  "causas": [
+    {
+      "causa": "json_invalido",
+      "es": "Los argumentos no forman un objeto JSON válido.",
+      "pt": "Os argumentos não formam um objeto JSON válido."
+    },
+    {
+      "causa": "falta_dato",
+      "es": "Falta un dato obligatorio o un grupo está incompleto.",
+      "pt": "Falta um dado obrigatório ou um grupo está incompleto."
+    },
+    {
+      "causa": "unidad_invalida",
+      "es": "Falta una unidad o no está admitida.",
+      "pt": "Falta uma unidade ou não é admitida."
+    },
+    {
+      "causa": "dato_invalido",
+      "es": "Tipo, opción, valor, relación inválida o clave desconocida.",
+      "pt": "Tipo, opção, valor, relação inválida ou chave desconhecida."
+    },
+    {
+      "causa": "alcance_sin_confirmar",
+      "es": "alcance_confirmado no es true.",
+      "pt": "alcance_confirmado não é true."
+    },
+    {
+      "causa": "fuera_de_alcance",
+      "es": "El caso está fuera del alcance del calculador.",
+      "pt": "O caso está fora do escopo da calculadora."
+    },
+    {
+      "causa": "fallo_calculador",
+      "es": "El calculador no completó el cálculo.",
+      "pt": "A calculadora não concluiu o cálculo."
+    }
+  ]
+}

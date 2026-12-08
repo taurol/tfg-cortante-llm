@@ -1,0 +1,11 @@
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-pesos-borrar"
+description = "Enables the pesos_borrar command without any pre-configured scope."
+commands.allow = ["pesos_borrar"]
+
+[[permission]]
+identifier = "deny-pesos-borrar"
+description = "Denies the pesos_borrar command without any pre-configured scope."
+commands.deny = ["pesos_borrar"]

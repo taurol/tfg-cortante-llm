@@ -1,0 +1,41 @@
+{
+  "opus": {
+    "acceso": "claude_cli",
+    "modelo": "claude-opus-5-5",
+    "esfuerzo": "medium",
+    "paralelo": 6
+  },
+  "gpt": {
+    "acceso": "codex_cli",
+    "modelo": "gpt-6.2-sol",
+    "esfuerzo": "medium",
+    "paralelo": 6
+  },
+  "deepseek": {
+    "acceso": "openrouter",
+    "modelo": "deepseek/deepseek-v4.1-flash-1017",
+    "proveedor": "deepinfra/fp8",
+    "paralelo": 16,
+    "muestreo": {
+      "temperature": 1.0,
+      "top_p": 0.95
+    }
+  },
+  "lfm3-vllm": {
+    "acceso": "local",
+    "modelo": "lfm3",
+    "servidores": [
+      "127.0.0.1:8043",
+      "127.0.0.1:8044",
+      "127.0.0.1:8044"
+    ],
+    "por_servidor": 8,
+    "proveedor": "vLLM 0.34.0, pesos originales BF16",
+    "paralelo": 24,
+    "muestreo": {
+      "temperature": 0.1,
+      "top_k": 50,
+      "repetition_penalty": 1.1
+    }
+  }
+}

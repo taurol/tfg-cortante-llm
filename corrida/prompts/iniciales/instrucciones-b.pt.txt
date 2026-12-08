@@ -1,0 +1,14 @@
+Instruções de trabalho
+
+1. Leia a consulta e extraia estes dados, com suas unidades: a norma pedida, a largura e a altura da viga, a altura útil, a resistência do concreto, o aço dos estribos e o das barras longitudinais, a armadura longitudinal, e a força cortante de cálculo ou, se ela não for dada, as cargas, o vão e a seção que se verifica. Se a consulta traz o estribo colocado, anote seu diâmetro, seus ramos e seu espaçamento.
+2. Passe todos os dados para unidades coerentes antes de calcular.
+3. Se faltar um dado necessário, ou se algum não fechar com os demais ou com a norma pedida, não o suponha: peça o esclarecimento e não calcule. Se o caso não for uma verificação de cisalhamento de uma seção como as que a configuração do escritório descreve, diga isso e não calcule.
+4. Se a consulta dá cargas em vez da força cortante, calcule primeiro a força cortante de cálculo na seção que se verifica.
+5. Com a norma pedida, verifique nesta ordem:
+   a. a compressão das bielas. Se não resistir, é preciso redimensionar a seção; colocar mais estribos não resolve;
+   b. a armadura transversal de cálculo;
+   c. a armadura transversal mínima;
+   d. a armadura exigida, que é a maior das duas anteriores;
+   e. o espaçamento máximo entre estribos.
+6. Se a consulta traz o estribo colocado, compare sua armadura por metro com a exigida e seu espaçamento com o máximo, e diga se atende.
+7. Use os valores padrão da configuração do escritório, salvo se a consulta disser outra coisa.

@@ -1,0 +1,37 @@
+Formato da resposta
+
+A resposta termina com um único objeto JSON. Antes pode vir o raciocínio.
+
+{
+  "accion": "calcular" | "aclarar" | "fuera_de_alcance",
+  "norma": "CE" | "NBR" | null,
+  "datos": {
+    "ancho_mm": número,
+    "canto_util_mm": número,
+    "fck_MPa": número,
+    "fyk_MPa": número,
+    "fywk_MPa": número,
+    "armadura_longitudinal_mm2": número
+  } ou null,
+  "cortante_kN": número ou null,
+  "estribo_colocado": {"diametro_mm": número, "ramas": número, "separacion_mm": número} ou {"area_mm2_m": número, "separacion_mm": número} ou null,
+  "armadura_mm2_m": número ou null,
+  "separacion_max_mm": número ou null,
+  "dictamen": "cumple" | "no_cumple" | "redimensionar" | null,
+  "falta": [],
+  "motivo": ""
+}
+
+- "accion": "calcular" se a consulta foi resolvida. "aclarar" se falta um dado ou um dado não fecha. "fuera_de_alcance" se o caso não é uma verificação à força cortante da seção.
+- "norma": a norma aplicada.
+- "datos": os dados da seção, na unidade de cada nome. fck, fyk e fywk são as resistências do concreto, do aço longitudinal e do aço dos estribos. Obrigatório com "calcular".
+- "cortante_kN": força cortante de cálculo na seção, em valor absoluto. Obrigatório com "calcular".
+- "estribo_colocado": o estribo que a consulta dá como colocado. Se a consulta o der como área por metro: a segunda forma. Sem estribo colocado: null.
+- "armadura_mm2_m": armadura transversal exigida nessa seção (A_sw/s).
+- "separacion_max_mm": espaçamento máximo entre estribos.
+- "dictamen": "cumple" (atende) ou "no_cumple" (não atende) se a consulta der um estribo colocado. "redimensionar" se as bielas não resistirem. Nos demais casos: null.
+- "falta": só com "aclarar". Códigos: norma, ancho, altura, canto_util, hormigon, acero, armadura_longitudinal, cortante, cargas, luz, estribo_colocado.
+- "motivo": uma frase. Só com "aclarar" ou "fuera_de_alcance".
+- As chaves que não se aplicam ficam em null.
+- Se foi usado outro ângulo de bielas: acrescentar "cot_theta" com o seu valor.
+- Opcional: "intermedios", um objeto com valores intermediários e a unidade em cada nome.

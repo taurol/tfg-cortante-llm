@@ -1,0 +1,17 @@
+# Cabeceras para alojamientos que leen este archivo (Cloudflare Pages, Netlify).
+# El aislamiento de origen deja que el modelo local use varios hilos. Si el alojamiento no las
+# manda, el service worker las agrega a partir de la segunda carga. X-Frame-Options y
+# frame-ancestors impiden que otro sitio muestre la aplicación dentro de un marco (la etiqueta
+# <meta> de la política de contenido no puede decir eso); la calculadora, del mismo sitio, sí.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'
+/sw.js
+  Cache-Control: no-cache
+/version.json
+  Cache-Control: no-cache

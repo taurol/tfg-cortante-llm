@@ -1,0 +1,59 @@
+{
+  "consulta": {
+    "es": "NBR. Viga 20x55 cm, recubrimiento 3 cm, estribos de 8 mm cada 15 cm, armaduras positivas 3 de 16, fck 210 kg/cm2, CA-50, Vd = 8 t.",
+    "pt": "NBR. Viga 20x55 cm, cobrimento 3 cm, estribos de 8 mm a cada 15 cm, armaduras positivas 3 de 16, fck 210 kg/cm2, CA-50, Vd = 8 t."
+  },
+  "v4": {
+    "norma": "NBR",
+    "alcance_confirmado": true,
+    "seccion": {
+      "ancho": 20,
+      "altura": 55,
+      "unidad": "cm"
+    },
+    "canto_util": null,
+    "recubrimiento": {
+      "valor": 3,
+      "unidad": "cm",
+      "diametro_estribo": 8,
+      "diametro_barra": 16,
+      "unidad_diametros": "mm"
+    },
+    "hormigon": {
+      "designacion": null,
+      "resistencia": 210,
+      "unidad": "kg/cm2"
+    },
+    "acero_longitudinal": {
+      "designacion": "CA-50",
+      "resistencia": null,
+      "unidad": null
+    },
+    "acero_estribos": null,
+    "barras_longitudinales": {
+      "grupos": [
+        {
+          "cantidad": 3,
+          "diametro": 16
+        }
+      ],
+      "unidad_diametro": "mm"
+    },
+    "area_longitudinal": null,
+    "cortante": {
+      "valor": 8,
+      "unidad": "t"
+    },
+    "cargas": null,
+    "estribo_colocado": {
+      "diametro": 8,
+      "unidad_diametro": "mm",
+      "ramas": 2,
+      "area_por_metro": null,
+      "unidad_area": null,
+      "separacion": 15,
+      "unidad_separacion": "cm"
+    },
+    "estribo_propuesto": null
+  }
+}

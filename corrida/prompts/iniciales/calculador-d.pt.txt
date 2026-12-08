@@ -1,0 +1,3 @@
+Calculadora
+
+Nesta consulta os cálculos são feitos pela calculadora. É preciso pedi-los à função calcular_cortante, que pode ser chamada até duas vezes. Os números da resposta têm de sair dos resultados dela. Se faltar um dado ou o caso ficar fora do escopo, não é preciso chamá-la.

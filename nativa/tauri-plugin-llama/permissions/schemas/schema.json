@@ -1,0 +1,462 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PermissionFile",
+  "description": "Permission file that can define a default permission, a set of permissions or a list of inlined permissions.",
+  "type": "object",
+  "properties": {
+    "default": {
+      "description": "The default permission set for the plugin",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/DefaultPermission"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "set": {
+      "description": "A list of permissions sets defined",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/PermissionSet"
+      }
+    },
+    "permission": {
+      "description": "A list of inlined permissions",
+      "default": [],
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Permission"
+      }
+    }
+  },
+  "definitions": {
+    "DefaultPermission": {
+      "description": "The default permission set of the plugin.\n\nWorks similarly to a permission with the \"default\" identifier.",
+      "type": "object",
+      "required": [
+        "permissions"
+      ],
+      "properties": {
+        "version": {
+          "description": "The version of the permission.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 1.0
+        },
+        "description": {
+          "description": "Human-readable description of what the permission does. Tauri convention is to use `<h4>` headings in markdown content for Tauri documentation generation purposes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "permissions": {
+          "description": "All permissions this set contains.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "PermissionSet": {
+      "description": "A set of direct permissions grouped together under a new name.",
+      "type": "object",
+      "required": [
+        "description",
+        "identifier",
+        "permissions"
+      ],
+      "properties": {
+        "identifier": {
+          "description": "A unique identifier for the permission.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Human-readable description of what the permission does.",
+          "type": "string"
+        },
+        "permissions": {
+          "description": "All permissions this set contains.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PermissionKind"
+          }
+        }
+      }
+    },
+    "Permission": {
+      "description": "Descriptions of explicit privileges of commands.\n\nIt can enable commands to be accessible in the frontend of the application.\n\nIf the scope is defined it can be used to fine grain control the access of individual or multiple commands.",
+      "type": "object",
+      "required": [
+        "identifier"
+      ],
+      "properties": {
+        "version": {
+          "description": "The version of the permission.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 1.0
+        },
+        "identifier": {
+          "description": "A unique identifier for the permission.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Human-readable description of what the permission does. Tauri internal convention is to use `<h4>` headings in markdown content for Tauri documentation generation purposes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commands": {
+          "description": "Allowed or denied commands when using this permission.",
+          "default": {
+            "allow": [],
+            "deny": []
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/Commands"
+            }
+          ]
+        },
+        "scope": {
+          "description": "Allowed or denied scoped when using this permission.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scopes"
+            }
+          ]
+        },
+        "platforms": {
+          "description": "Target platforms this permission applies. By default all platforms are affected by this permission.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/Target"
+          }
+        }
+      }
+    },
+    "Commands": {
+      "description": "Allowed and denied commands inside a permission.\n\nIf two commands clash inside of `allow` and `deny`, it should be denied by default.",
+      "type": "object",
+      "properties": {
+        "allow": {
+          "description": "Allowed command.",
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "deny": {
+          "description": "Denied command, which takes priority.",
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Scopes": {
+      "description": "An argument for fine grained behavior control of Tauri commands.\n\nIt can be of any serde serializable type and is used to allow or prevent certain actions inside a Tauri command. The configured scope is passed to the command and will be enforced by the command implementation.\n\n## Example\n\n```json { \"allow\": [{ \"path\": \"$HOME/**\" }], \"deny\": [{ \"path\": \"$HOME/secret.txt\" }] } ```",
+      "type": "object",
+      "properties": {
+        "allow": {
+          "description": "Data that defines what is allowed by the scope.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/Value"
+          }
+        },
+        "deny": {
+          "description": "Data that defines what is denied by the scope. This should be prioritized by validation logic.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/Value"
+          }
+        }
+      }
+    },
+    "Value": {
+      "description": "All supported ACL values.",
+      "anyOf": [
+        {
+          "description": "Represents a null JSON value.",
+          "type": "null"
+        },
+        {
+          "description": "Represents a [`bool`].",
+          "type": "boolean"
+        },
+        {
+          "description": "Represents a valid ACL [`Number`].",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Number"
+            }
+          ]
+        },
+        {
+          "description": "Represents a [`String`].",
+          "type": "string"
+        },
+        {
+          "description": "Represents a list of other [`Value`]s.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Value"
+          }
+        },
+        {
+          "description": "Represents a map of [`String`] keys to [`Value`]s.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/Value"
+          }
+        }
+      ]
+    },
+    "Number": {
+      "description": "A valid ACL number.",
+      "anyOf": [
+        {
+          "description": "Represents an [`i64`].",
+          "type": "integer",
+          "format": "int64"
+        },
+        {
+          "description": "Represents a [`f64`].",
+          "type": "number",
+          "format": "double"
+        }
+      ]
+    },
+    "Target": {
+      "description": "Platform target.",
+      "oneOf": [
+        {
+          "description": "MacOS.",
+          "type": "string",
+          "enum": [
+            "macOS"
+          ]
+        },
+        {
+          "description": "Windows.",
+          "type": "string",
+          "enum": [
+            "windows"
+          ]
+        },
+        {
+          "description": "Linux.",
+          "type": "string",
+          "enum": [
+            "linux"
+          ]
+        },
+        {
+          "description": "Android.",
+          "type": "string",
+          "enum": [
+            "android"
+          ]
+        },
+        {
+          "description": "iOS.",
+          "type": "string",
+          "enum": [
+            "iOS"
+          ]
+        }
+      ]
+    },
+    "PermissionKind": {
+      "type": "string",
+      "oneOf": [
+        {
+          "description": "Enables the cancelar command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-cancelar",
+          "markdownDescription": "Enables the cancelar command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the cancelar command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-cancelar",
+          "markdownDescription": "Denies the cancelar command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the cargar command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-cargar",
+          "markdownDescription": "Enables the cargar command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the cargar command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-cargar",
+          "markdownDescription": "Denies the cargar command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the completar command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-completar",
+          "markdownDescription": "Enables the completar command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the completar command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-completar",
+          "markdownDescription": "Denies the completar command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the dispositivo command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-dispositivo",
+          "markdownDescription": "Enables the dispositivo command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the dispositivo command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-dispositivo",
+          "markdownDescription": "Denies the dispositivo command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the guardar_estado command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-guardar-estado",
+          "markdownDescription": "Enables the guardar_estado command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the guardar_estado command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-guardar-estado",
+          "markdownDescription": "Denies the guardar_estado command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the info command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-info",
+          "markdownDescription": "Enables the info command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the info command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-info",
+          "markdownDescription": "Denies the info command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the pesos_borrar command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-pesos-borrar",
+          "markdownDescription": "Enables the pesos_borrar command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the pesos_borrar command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-pesos-borrar",
+          "markdownDescription": "Denies the pesos_borrar command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the pesos_empezar command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-pesos-empezar",
+          "markdownDescription": "Enables the pesos_empezar command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the pesos_empezar command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-pesos-empezar",
+          "markdownDescription": "Denies the pesos_empezar command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the pesos_escribir command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-pesos-escribir",
+          "markdownDescription": "Enables the pesos_escribir command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the pesos_escribir command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-pesos-escribir",
+          "markdownDescription": "Denies the pesos_escribir command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the pesos_leer command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-pesos-leer",
+          "markdownDescription": "Enables the pesos_leer command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the pesos_leer command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-pesos-leer",
+          "markdownDescription": "Denies the pesos_leer command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the pesos_terminar command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-pesos-terminar",
+          "markdownDescription": "Enables the pesos_terminar command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the pesos_terminar command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-pesos-terminar",
+          "markdownDescription": "Denies the pesos_terminar command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the recuperar_estado command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-recuperar-estado",
+          "markdownDescription": "Enables the recuperar_estado command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the recuperar_estado command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-recuperar-estado",
+          "markdownDescription": "Denies the recuperar_estado command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sacar command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sacar",
+          "markdownDescription": "Enables the sacar command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sacar command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sacar",
+          "markdownDescription": "Denies the sacar command without any pre-configured scope."
+        },
+        {
+          "description": "Lo que la aplicación necesita del modelo en el dispositivo, incluida la copia de los pesos a su carpeta.\n#### This default permission set includes:\n\n- `allow-info`\n- `allow-dispositivo`\n- `allow-cargar`\n- `allow-sacar`\n- `allow-completar`\n- `allow-cancelar`\n- `allow-guardar-estado`\n- `allow-recuperar-estado`\n- `allow-pesos-leer`\n- `allow-pesos-empezar`\n- `allow-pesos-escribir`\n- `allow-pesos-terminar`\n- `allow-pesos-borrar`",
+          "type": "string",
+          "const": "default",
+          "markdownDescription": "Lo que la aplicación necesita del modelo en el dispositivo, incluida la copia de los pesos a su carpeta.\n#### This default permission set includes:\n\n- `allow-info`\n- `allow-dispositivo`\n- `allow-cargar`\n- `allow-sacar`\n- `allow-completar`\n- `allow-cancelar`\n- `allow-guardar-estado`\n- `allow-recuperar-estado`\n- `allow-pesos-leer`\n- `allow-pesos-empezar`\n- `allow-pesos-escribir`\n- `allow-pesos-terminar`\n- `allow-pesos-borrar`"
+        }
+      ]
+    }
+  }
+}

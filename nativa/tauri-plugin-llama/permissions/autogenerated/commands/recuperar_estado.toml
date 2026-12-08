@@ -1,0 +1,11 @@
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-recuperar-estado"
+description = "Enables the recuperar_estado command without any pre-configured scope."
+commands.allow = ["recuperar_estado"]
+
+[[permission]]
+identifier = "deny-recuperar-estado"
+description = "Denies the recuperar_estado command without any pre-configured scope."
+commands.deny = ["recuperar_estado"]

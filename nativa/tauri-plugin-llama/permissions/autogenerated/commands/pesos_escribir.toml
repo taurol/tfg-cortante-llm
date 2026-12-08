@@ -1,0 +1,11 @@
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-pesos-escribir"
+description = "Enables the pesos_escribir command without any pre-configured scope."
+commands.allow = ["pesos_escribir"]
+
+[[permission]]
+identifier = "deny-pesos-escribir"
+description = "Denies the pesos_escribir command without any pre-configured scope."
+commands.deny = ["pesos_escribir"]

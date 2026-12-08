@@ -1,0 +1,136 @@
+{
+  "version": "cortante-2026",
+  "status": "Fichas técnicas resumidas del motor de cálculo. No sustituyen a los textos normativos oficiales.",
+  "documents": [
+    {
+      "id": "DEMO-ALCANCE",
+      "norma": "COMUN",
+      "edition": "Calculador",
+      "title": "Alcance y significado de los resultados",
+      "clause": "Alcance del calculador",
+      "source": "calculator.py; load_effects.py",
+      "keywords": "alcance escopo viga biapoyada simplesmente apoiada rectangular retangular pretensado axil torsion flexion cortante cisalhamento",
+      "text": "El calculador comprende vigas rectangulares simplemente apoyadas de canto constante, sin esfuerzo axial ni pretensado, con estribos verticales, cortante de cálculo ya conocido o demanda obtenida del preprocesador de cargas en una sección explícita y f_ck entre 20 y 50 MPa. Usa CE con cotθ=2 y NBR Modelo I con θ=45°. No aplica reducción de cargas próximas al apoyo. Calcula armadura transversal requerida y límites implementados. Si se informa el estribo colocado (diámetro, ramas y separación, o A_sw/s y separación), compara su A_sw/s con la exigida (máximo entre cálculo y mínima), su separación con la máxima implementada y la demanda con la compresión diagonal, y devuelve cumple/no cumple. No comprueba separación transversal entre ramas, diámetros normativos del estribo, anclaje ni todos los detalles constructivos. Un resultado interno ok no certifica la seguridad ni la conformidad completa. No incluye flexión, torsión, punzonamiento, análisis de pórticos, dinámica ni combinaciones de cargas."
+    },
+    {
+      "id": "DEMO-UNIDADES",
+      "norma": "COMUN",
+      "edition": "Calculador",
+      "title": "Entradas y normalización de unidades",
+      "clause": "Contrato de entrada del motor",
+      "source": "calculator.py; engine/models.py",
+      "keywords": "canto util altura util profundidad efectiva profundidad ancho largura alma unidades cm centimetros milimetros area longitudinal estribos armadura",
+      "text": "Entradas: V_Sd en kN; b_w, ancho del alma, en mm; d, canto útil, en mm; f_ck, resistencia característica del hormigón, en MPa; f_yk, fluencia característica longitudinal, en MPa; A_sl, área longitudinal traccionada, en mm²; f_ywk, fluencia característica de los estribos, en MPa. d no es el canto total h y no se deduce sin información geométrica suficiente. No se igualan f_yk y f_ywk salvo confirmación del usuario. cm→mm: multiplicar por 10; cm²→mm²: por 100; N→kN: dividir por 1000. MPa equivale a N/mm². El motor expresa internamente Asw/s en mm²/mm; la interfaz lo multiplica por 1000 para mm²/m."
+    },
+    {
+      "id": "CE-MATERIALES",
+      "norma": "CE",
+      "edition": "Código Estructural 2021, recorrido del proyecto",
+      "title": "CE: materiales y modelo adoptado",
+      "clause": "Anejo 19 §6.2; referencias declaradas por el motor",
+      "source": "engine/models.py: gamma_c_cte, f_cd_cte, f_ywd_cte; engine/cte_shear.py: verify_cte",
+      "keywords": "coeficientes seguridad gamma hormigon concreto acero aco fluencia fywd fcd cot theta celosia materiales",
+      "text": "La rama CE adopta γc=1,50 y γs=1,15: f_cd=f_ck/1,50 y f_ywd=f_ywk/1,15, en MPa. Para estribos verticales toma z=0,9d, αcw=1 (sin pretensado), ν1=0,6(1−f_ck/250) y cotθ=2. El intervalo de cotθ que implementa es 0,5 a 2, referido a (6.7); el calculador fija 2 y no optimiza libremente. El nombre interno cte identifica esta rama del Código Estructural, no el Código Técnico de la Edificación."
+    },
+    {
+      "id": "CE-SIN-ARMADURA",
+      "norma": "CE",
+      "edition": "Código Estructural 2021, recorrido del proyecto",
+      "title": "CE: umbral sin armadura calculada",
+      "clause": "Anejo 19 §6.2.2, expresiones (6.2) y (6.3), según motor",
+      "source": "engine/cte_shear.py: verify_cte; engine/models.py: k_factor",
+      "keywords": "vrdc resistencia cortante minima cuantia armadura longitudinal rho sin estribos calculados umbral limiar",
+      "text": "El motor calcula k=min(1+sqrt(200/d),2), con d en mm, y ρl=min(A_sl/(b_w d),0,02). Sin esfuerzo axial: V_Rd,c=max[(0,18/1,50) k (100ρl f_ck)^(1/3), 0,035 k^(3/2) sqrt(f_ck)] b_w d /1000, en kN. Si V_Sd≤V_Rd,c, Asw/s calculada es cero, pero se conserva armadura transversal mínima. Si V_Sd>V_Rd,c, pasa a la rama de estribos calculados. Ver CE-COMPRESION para el límite de compresión diagonal aplicado. No interpretar el umbral como autorización general para omitir estribos."
+    },
+    {
+      "id": "CE-COMPRESION",
+      "norma": "CE",
+      "edition": "Código Estructural 2021, recorrido del proyecto",
+      "title": "CE: compresión diagonal y redimensionamiento",
+      "clause": "Anejo 19 §6.2.3 (6.9) y (6.5)",
+      "source": "engine/cte_shear.py: verify_cte, compression_limit",
+      "keywords": "compresion compressao diagonal biela esmagamento redimensionar vrdmax capacidad resistencia limite",
+      "text": "Con estribos calculados, V_Rd,max=αcw b_w z ν1 f_cd/(cotθ+1/cotθ)/1000, en kN. Si V_Sd supera ese límite, la salida exige redimensionar y no entrega una solución conforme aumentando sólo estribos. En la rama sin armadura calculada, este motor usa V_gate_65=0,5 b_w d ν1 f_cd/1000 como límite de compresión. La demanda se mantiene sin reducir."
+    },
+    {
+      "id": "CE-ESTRIBOS",
+      "norma": "CE",
+      "edition": "Código Estructural 2021, recorrido del proyecto",
+      "title": "CE: armadura requerida, mínima y separación",
+      "clause": "Anejo 19 (6.8), §9.2.2 (9.5) y (9.6), según motor",
+      "source": "engine/cte_shear.py: verify_cte, Asw_required, Asw_min, s_max",
+      "keywords": "estribos armadura transversal cuantia taxa minima separacion espacamento espacamiento asw s rho gobernante",
+      "text": "En la rama calculada, para estribos verticales y sin reducción: (Asw/s)_calc=V_Sd·1000/(z f_ywd cotθ), en mm²/mm; en la otra rama vale cero. La mínima es (Asw/s)_min=0,08 sqrt(f_ck) b_w/f_ywk, en mm²/mm. La gobernante es el máximo entre calculada y mínima. El denominador de la mínima usa el acero transversal f_ywk, no el longitudinal f_yk. La separación máxima implementada para α=90° es s_max=0,75d, en mm. Es un límite, no una separación elegida ni una verificación de estribos existentes. Para informar armaduras en mm²/m se multiplica por 1000."
+    },
+    {
+      "id": "NBR-MATERIALES",
+      "norma": "NBR",
+      "edition": "NBR 6118:2023, recorrido del proyecto",
+      "title": "NBR: resistencias de cálculo y tope del acero",
+      "clause": "Tabla 12.1; §8.2.5; §17.4.2.2 b), según motor",
+      "source": "engine/models.py: gamma_c_nbr, gamma_s, f_ctm, f_ctd_nbr, f_ywd_nbr",
+      "keywords": "materiales materiais coeficientes gamma seguranca acero aco concreto hormigon traccion tracao fywd fcd 435 tope limite fluencia",
+      "text": "Para combinación normal de ELU, el motor NBR usa γc=1,40 y γs=1,15. f_cd=f_ck/1,40. Dentro del rango del calculador (f_ck≤50 MPa), f_ctm=0,3 f_ck^(2/3), f_ctk,inf=0,7 f_ctm y f_ctd=f_ctk,inf/1,40, en MPa. Para los estribos aplica f_ywd=min(f_ywk/1,15,435 MPa). Ese tope no se aplica por transferencia a CE, que usa f_ywk/1,15 en este motor. La mínima NBR usa la resistencia característica f_ywk."
+    },
+    {
+      "id": "NBR-MODELO-I",
+      "norma": "NBR",
+      "edition": "NBR 6118:2023, recorrido del proyecto",
+      "title": "NBR Modelo I: compresión y aporte del concreto",
+      "clause": "§17.4.2.1 y §17.4.2.2, según motor",
+      "source": "engine/nbr_shear.py: verify_nbr, V_Rd2, V_c",
+      "keywords": "modelo I um theta angulo 45 biela compresion compressao diagonal vrd2 vrd3 vc concreto redimensionamiento",
+      "text": "Modelo de cálculo I de la NBR 6118 (θ = 45°) con estribos verticales (α = 90°). αv2=1−f_ck/250; V_Rd2=0,27 αv2 f_cd b_w d/1000, en kN. V_c=V_c0=0,6 f_ctd b_w d/1000, constante dentro de este recorrido sin esfuerzo axial. Se requieren simultáneamente V_Sd≤V_Rd2 y V_Sd≤V_Rd3, donde V_Rd3=V_c+V_sw. Si V_Sd>V_Rd2, el motor exige redimensionar; no se resuelve esa falla aumentando sólo estribos."
+    },
+    {
+      "id": "NBR-ESTRIBOS",
+      "norma": "NBR",
+      "edition": "NBR 6118:2023, recorrido del proyecto",
+      "title": "NBR: armadura calculada y mínima",
+      "clause": "§17.4.2.2 y §17.4.1.1.1, según motor",
+      "source": "engine/nbr_shear.py: verify_nbr, Asw_required, Asw_min",
+      "keywords": "armadura transversal estribos asw s minima calculada cuantia taxa rho gobernante dimensionamento",
+      "text": "Con estribos verticales y Modelo I, V_sw,req=max(V_Sd−V_c,0). La armadura calculada es (Asw/s)_calc=V_sw,req·1000/(0,9d f_ywd), en mm²/mm. La mínima es (Asw/s)_min=0,2 f_ctm b_w/f_ywk, en mm²/mm. Se toma el máximo de ambas y se reconstruye V_Rd3=V_c+(Asw/s)_gob·0,9d f_ywd/1000. La mínima permanece aunque V_Sd sea menor que V_c. Multiplicar por 1000 para informar mm²/m. No confundir cuantía requerida con verificación de una armadura que el usuario haya colocado."
+    },
+    {
+      "id": "NBR-SEPARACION",
+      "norma": "NBR",
+      "edition": "NBR 6118:2023, recorrido del proyecto",
+      "title": "NBR: separación máxima de estribos",
+      "clause": "§18.3.3.2, según motor",
+      "source": "engine/nbr_shear.py: verify_nbr, s_max",
+      "keywords": "separacion espacamento espacamiento distancia maxima estribos limite smax detalhamento 0.67",
+      "text": "La separación longitudinal máxima implementada es min(0,6d,300 mm) si V_Sd≤0,67 V_Rd2; si V_Sd>0,67 V_Rd2 usa min(0,3d,200 mm). V_Sd no tiene reducción cerca del apoyo. El límite depende del cociente entre demanda y resistencia diagonal: no siempre corresponde usar 300 mm. Una separación máxima no identifica por sí sola diámetro, número de ramas ni armadura suministrada. El detalle completo de una armadura colocada queda fuera del calculador."
+    },
+    {
+      "id": "DEMO-APOYOS",
+      "norma": "COMUN",
+      "edition": "Calculador",
+      "title": "Cargas próximas al apoyo: fuera del alcance",
+      "clause": "CE §6.2.2(6), §6.2.3(8); NBR §17.4.1.2.1",
+      "source": "calculator.py; engine/models.py: support_reduction_cte, support_reduction_nbr",
+      "keywords": "apoyo apoio carga proxima reduccion reducao beta anclaje ancoragem distancia cara eje indirecto",
+      "text": "El calculador mantiene apply_support_reduction=false y rechaza solicitudes de reducción por carga próxima al apoyo. Si una consulta pide esa reducción, queda fuera del alcance implementado."
+    },
+    {
+      "id": "DEMO-PROCEDENCIA",
+      "norma": "COMUN",
+      "edition": "Calculador",
+      "title": "Procedencia del corpus",
+      "clause": "Metodología del proyecto",
+      "source": "knowledge/corpus.json",
+      "keywords": "fuente fonte cita referencia procedencia validacion norma edicion corpus oficial revision limitacion ensayo experimento",
+      "text": "Estas fichas son resúmenes técnicos de las ecuaciones y reglas implementadas en el motor de cálculo. No son extractos oficiales de las normas ni sustituyen su consulta, y no contienen enunciados ni soluciones del banco de evaluación."
+    },
+    {
+      "id": "DEMO-CARGAS",
+      "norma": "COMUN",
+      "edition": "Calculador",
+      "title": "Cargas fijas y móviles: demanda en una sección",
+      "clause": "Equilibrio e influencia; no regla normativa de resistencia",
+      "source": "load_effects.py; Engineering Statics, Internal Forces at a Point; Udoeyo, Structural Analysis, chapter 9",
+      "keywords": "cargas móviles moveis distribuida uniforme triangular trapezoidal puntual ejes tren sección influencia cortante cortante de cálculo",
+      "text": "El preprocesador resuelve un vano biapoyado con fuerzas descendentes de cálculo: puntuales fijas y distribuciones lineales en intervalos; igualar intensidades da carga uniforme. Para un tren de ejes móviles rígidamente espaciados obtiene extremos de cortante en la sección indicada por posiciones críticas y límites laterales. Pide recorrido y condición cuasiestática; no usa paso de barrido como garantía del máximo. Conserva el signo y entrega la máxima magnitud al motor seccional. No calcula impacto, vibración, mayoraciones ni elige la sección normativa. No aplica reducción próxima al apoyo. Las fuerzas y geometría de cada problema deben estar declaradas; no se inventa un vehículo reglamentario."
+    }
+  ]
+}

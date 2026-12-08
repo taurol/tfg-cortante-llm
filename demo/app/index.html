@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Cortante</title>
+<meta name="description" content="Prueba cada configuración del estudio con tus consultas y revisa cada llamada al calculador de cortante.">
+<meta name="theme-color" content="#14181a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="stylesheet" href="estilos.css">
+<script src="web/tema-inicial.js"></script>
+</head>
+<body>
+<a class="saltar" href="#principal">Ir al contenido</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h11M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 4.5v15" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-nueva" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-detener" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 7.5h7M8.5 12h1M11.5 12h1M14.5 12h1M8.5 15.5h1M11.5 15.5h1M14.5 15.5h1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-recibe" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-disp" viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 17.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h1M10 17h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="marco" id="marco">
+  <aside class="lateral" id="lateral" aria-label="Consultas y secciones">
+    <div class="lateral-cabeza">
+      <a class="marca" href="#/" aria-label="Cortante, nueva consulta">Cortante</a>
+      <button type="button" class="icono plegar" id="plegar" aria-controls="lateral" aria-expanded="true" aria-label="Ocultar panel"><svg aria-hidden="true"><use href="#i-panel"/></svg></button>
+    </div>
+    <a class="nueva" href="#/" id="nueva"><svg aria-hidden="true"><use href="#i-nueva"/></svg>Nueva consulta</a>
+    <nav class="historial" aria-labelledby="titulo-historial">
+      <h2 class="lateral-titulo" id="titulo-historial">Consultas</h2>
+      <ol class="lista-corridas" id="lista-corridas"></ol>
+    </nav>
+    <nav class="secciones" aria-label="Secciones">
+      <a href="#/calculadora" data-seccion="calculadora"><svg aria-hidden="true"><use href="#i-calc"/></svg>Calculadora</a>
+      <a href="#/recibe" data-seccion="recibe"><svg aria-hidden="true"><use href="#i-recibe"/></svg>Qué recibe el modelo</a>
+      <a href="#/dispositivo" data-seccion="dispositivo"><svg aria-hidden="true"><use href="#i-disp"/></svg>Dispositivo</a>
+      <a href="#/ajustes" data-seccion="ajustes"><svg aria-hidden="true"><use href="#i-ajustes"/></svg>Ajustes</a>
+    </nav>
+  </aside>
+  <div class="velo" id="velo" hidden></div>
+
+  <div class="centro" id="centro">
+    <header class="barra" id="barra">
+      <button type="button" class="icono abrir" id="abrir-menu" aria-controls="lateral" aria-expanded="false" aria-label="Abrir menú"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <div class="barra-titulo" id="barra-titulo"></div>
+      <p class="red" id="estado-red" role="status" aria-live="polite"></p>
+    </header>
+
+    <main id="principal" tabindex="-1">
+
+      <section class="vista probar" id="vista-probar" aria-labelledby="titulo-probar">
+        <h1 class="solo-lector" id="titulo-probar">Probar</h1>
+        <div class="hilo" id="hilo" tabindex="-1">
+          <div class="portada" id="portada" hidden>
+            <div class="portada-pila" id="portada-pila">
+              <h2 class="titular">Verifica el cortante de una viga con un modelo de lenguaje</h2>
+              <div class="hueco-redactor" id="hueco-portada"></div>
+              <div class="ejemplos"><button type="button" class="secundario" id="ver-ejemplos" aria-haspopup="dialog">Ejemplos</button></div>
+            </div>
+          </div>
+          <div class="corrida-hueco" id="corrida-hueco" hidden></div>
+        </div>
+        <div class="dock" id="dock">
+          <form class="redactor" id="redactor" autocomplete="off">
+            <div class="tarjeta-redactor">
+              <label for="consulta" class="solo-lector">Consulta</label>
+              <textarea id="consulta" rows="1" placeholder="Datos de la viga y norma (CE o NBR)…" enterkeyhint="send" aria-describedby="pista"></textarea>
+              <div class="controles">
+                <div class="elecciones">
+                  <button type="button" class="ficha ficha-config" id="elegir-config" aria-haspopup="dialog"></button>
+                  <label class="ficha ficha-modelo"><span class="solo-lector">Modelo</span><select id="modelo"></select><svg aria-hidden="true"><use href="#i-abajo"/></svg></label>
+                  <button type="button" class="ficha ficha-tokens" id="ver-mandado" aria-haspopup="dialog"></button>
+                </div>
+                <button type="submit" class="enviar" id="enviar" aria-label="Enviar consulta"><svg aria-hidden="true"><use href="#i-enviar"/></svg></button>
+              </div>
+            </div>
+            <div class="pista" id="pista" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="vista calculadora" id="vista-calculadora" aria-labelledby="titulo-calculadora" hidden>
+        <h1 class="solo-lector" id="titulo-calculadora">Calculadora de armadura transversal</h1>
+        <iframe id="marco-calculadora" title="Calculadora de armadura transversal" data-src="calculadora.html"></iframe>
+      </section>
+
+      <section class="vista hoja" id="vista-recibe" aria-labelledby="titulo-recibe" hidden>
+        <div class="columna columna-ancha">
+          <h1 class="solo-lector" id="titulo-recibe">Qué recibe el modelo</h1>
+          <div class="recibe-controles" id="recibe-controles"></div>
+          <div id="recibe-contenido"></div>
+        </div>
+      </section>
+
+      <section class="vista hoja" id="vista-dispositivo" aria-labelledby="titulo-dispositivo" hidden>
+        <div class="columna">
+          <h1 class="solo-lector" id="titulo-dispositivo">Dispositivo</h1>
+
+          <h2>Modelo local</h2>
+          <div class="bloque">
+            <div id="modelos-locales"></div>
+          </div>
+
+          <h2>Capacidad del dispositivo</h2>
+          <div class="bloque" id="capacidad"></div>
+
+          <h2>Lecturas</h2>
+          <div class="bloque" id="lecturas"></div>
+
+          <div id="velocidad" hidden>
+            <h2>Velocidad del modelo local</h2>
+            <div class="bloque" id="ultima-generacion"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="vista hoja" id="vista-ajustes" aria-labelledby="titulo-ajustes" hidden>
+        <div class="columna">
+          <h1 class="solo-lector" id="titulo-ajustes">Ajustes</h1>
+
+          <h2 id="titulo-clave">Clave de OpenRouter</h2>
+          <form id="form-clave" class="bloque" autocomplete="off" aria-labelledby="titulo-clave">
+            <label for="clave" class="rotulo">Clave</label>
+            <div class="fila campo-clave">
+              <input id="clave" name="clave" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-or-…">
+              <button type="button" class="secundario" id="ver-clave" aria-pressed="false">Mostrar</button>
+            </div>
+            <div class="fila acciones">
+              <button type="submit" class="principal">Guardar</button>
+              <button type="button" class="secundario" id="probar-clave">Probar clave</button>
+              <button type="button" class="secundario peligro" id="borrar-clave">Borrar</button>
+            </div>
+            <p id="estado-clave" role="status" aria-live="polite"></p>
+          </form>
+
+          <h2>Apariencia</h2>
+          <fieldset class="bloque opciones segmentado" id="tema">
+            <legend class="solo-lector">Tema</legend>
+            <label><input type="radio" name="tema" value="sistema"><span>Sistema</span></label>
+            <label><input type="radio" name="tema" value="claro"><span>Claro</span></label>
+            <label><input type="radio" name="tema" value="oscuro"><span>Oscuro</span></label>
+          </fieldset>
+
+          <h2>Corrida</h2>
+          <div class="bloque">
+            <label for="semilla" class="rotulo">Semilla (opcional)</label>
+            <input id="semilla" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Sin semilla" aria-describedby="estado-semilla">
+            <p class="nota">Este número se envía al proveedor del modelo; el estudio usó 20261110. Con la misma semilla y los mismos ajustes podrás repetir los resultados si el proveedor la respeta.</p>
+            <p id="estado-semilla" role="status" class="error" hidden></p>
+          </div>
+
+          <h2>Datos guardados</h2>
+          <div class="bloque" id="datos-guardados"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<dialog class="hoja-flotante" id="dialogo" aria-labelledby="dialogo-titulo">
+  <div class="dialogo-cabeza">
+    <h2 id="dialogo-titulo"></h2>
+    <button type="button" class="icono" id="dialogo-cerrar" aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+  </div>
+  <div class="dialogo-cuerpo" id="dialogo-cuerpo"></div>
+</dialog>
+
+<div class="avisos" id="avisos" role="status" aria-live="polite"></div>
+<noscript><p style="padding:16px">Esta aplicación requiere JavaScript.</p></noscript>
+<script type="module" src="web/main.js"></script>
+</body>
+</html>

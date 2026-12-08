@@ -1,0 +1,329 @@
+{
+  "name": "calcular_cortante",
+  "description": "Calcula armadura transversal requerida en una sección del alcance confirmado. CE, NBR o ambas. Demanda mediante V_Sd conocido O loading con cargas de cálculo fijas/distribuidas/móviles cuasiestáticas. Con trial_stirrup da la separación ilustrativa de un estribo propuesto y su factibilidad. Con installed_stirrups verifica además el estribo colocado (área frente a requerida y mínima, separación máxima y compresión diagonal) y devuelve cumple/no cumple con utilizaciones. Sin combinaciones, dinámica ni reducción cerca del apoyo; no certifica la conformidad completa de la viga.",
+  "parameters": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "norma": {
+        "type": "string",
+        "enum": [
+          "CE",
+          "NBR",
+          "AMBAS"
+        ],
+        "description": "Norma expresada en el chat. AMBAS solamente si solicita comparación."
+      },
+      "scope_confirmed": {
+        "type": "boolean",
+        "description": "true si rige el criterio de la oficina (viga rectangular biapoyada, canto constante, sin axil ni pretensado, estribos verticales, sin reducción próxima al apoyo) y la consulta no expresa una excepción, o si el usuario confirmó esas condiciones."
+      },
+      "V_Sd": {
+        "type": "number",
+        "description": "Magnitud del cortante de cálculo en kN. Obligatorio si no hay loading; no proporcionar ambos."
+      },
+      "loading": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "simply_supported"
+            ],
+            "description": "Un vano biapoyado, sin voladizos."
+          },
+          "load_basis": {
+            "type": "string",
+            "enum": [
+              "design"
+            ],
+            "description": "Las cargas ya son de cálculo; no asumir coeficientes."
+          },
+          "analysis": {
+            "type": "string",
+            "enum": [
+              "static",
+              "quasi_static"
+            ],
+            "description": "quasi_static obligatorio para cargas móviles. No incluye dinámica o impacto."
+          },
+          "L_m": {
+            "type": "number",
+            "description": "Distancia entre ejes de apoyos, m."
+          },
+          "section_x_m": {
+            "type": "number",
+            "description": "Sección interior, medida desde el eje izquierdo, m; no elegirla automáticamente por la norma."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "envelope"
+            ],
+            "description": "Lado del corte en una carga puntual, o envolvente de ambos lados."
+          },
+          "fixed_loads": {
+            "type": "array",
+            "description": "Cargas verticales descendentes de cálculo; [] si no existen.",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "point"
+                      ],
+                      "description": "Puntual fija."
+                    },
+                    "P_kN": {
+                      "type": "number",
+                      "description": "Fuerza de cálculo descendente en kN."
+                    },
+                    "x_m": {
+                      "type": "number",
+                      "description": "Posición desde el apoyo izquierdo, m."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "P_kN",
+                    "x_m"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "linear"
+                      ],
+                      "description": "Carga distribuida lineal; para uniforme igualar intensidades."
+                    },
+                    "w_start_kN_m": {
+                      "type": "number",
+                      "description": "Intensidad descendente en el inicio, kN/m."
+                    },
+                    "w_end_kN_m": {
+                      "type": "number",
+                      "description": "Intensidad descendente en el final, kN/m."
+                    },
+                    "start_m": {
+                      "type": "number",
+                      "description": "Inicio desde el apoyo izquierdo, m."
+                    },
+                    "end_m": {
+                      "type": "number",
+                      "description": "Fin desde el apoyo izquierdo, m."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "w_start_kN_m",
+                    "w_end_kN_m",
+                    "start_m",
+                    "end_m"
+                  ]
+                }
+              ]
+            }
+          },
+          "moving_train": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "axles": {
+                "type": "array",
+                "description": "Ejes ordenados por offset creciente, primero en cero; una rueda usa un solo eje.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "P_kN": {
+                      "type": "number",
+                      "description": "Carga descendente de cálculo por eje, kN."
+                    },
+                    "offset_m": {
+                      "type": "number",
+                      "description": "Distancia positiva desde el eje de referencia hacia la derecha, m."
+                    }
+                  },
+                  "required": [
+                    "P_kN",
+                    "offset_m"
+                  ]
+                }
+              },
+              "travel": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "full_crossing"
+                        ],
+                        "description": "Cruce completo de entrada a salida."
+                      }
+                    },
+                    "required": [
+                      "mode"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "range"
+                        ],
+                        "description": "Recorrido restringido explícito del eje de referencia."
+                      },
+                      "min_m": {
+                        "type": "number",
+                        "description": "Extremo mínimo del recorrido, m."
+                      },
+                      "max_m": {
+                        "type": "number",
+                        "description": "Extremo máximo del recorrido, m."
+                      }
+                    },
+                    "required": [
+                      "mode",
+                      "min_m",
+                      "max_m"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "axles",
+              "travel"
+            ]
+          }
+        },
+        "description": "Alternativa a V_Sd: determina el cortante de la sección para cargas fijas o un tren móvil cuasiestático. Proporcionar exactamente uno de loading o V_Sd. No inventar recorrido, sección, mayoración ni hipótesis dinámicas.",
+        "required": [
+          "model",
+          "load_basis",
+          "analysis",
+          "L_m",
+          "section_x_m",
+          "side",
+          "fixed_loads"
+        ]
+      },
+      "b_w": {
+        "type": "number",
+        "description": "Ancho del alma en mm."
+      },
+      "d": {
+        "type": "number",
+        "description": "Canto útil en mm, no canto total."
+      },
+      "f_ck": {
+        "type": "number",
+        "description": "Resistencia característica del hormigón en MPa (demo: 20–50)."
+      },
+      "f_yk": {
+        "type": "number",
+        "description": "Fluencia característica del acero longitudinal, MPa."
+      },
+      "A_sl": {
+        "type": "number",
+        "description": "Área longitudinal traccionada en mm²."
+      },
+      "f_ywk": {
+        "type": "number",
+        "description": "Fluencia característica de los estribos, MPa."
+      },
+      "installed_stirrups": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "phi_mm": {
+                "type": "number",
+                "description": "Diámetro de la barra del estribo colocado, mm (p. ej. 6, 8, 10, 12.5)."
+              },
+              "legs": {
+                "type": "integer",
+                "description": "Número de ramas verticales del estribo (entero ≥ 2; estribo cerrado simple = 2, doble = 4)."
+              },
+              "s_mm": {
+                "type": "number",
+                "description": "Separación longitudinal entre estribos, mm."
+              }
+            },
+            "required": [
+              "phi_mm",
+              "legs",
+              "s_mm"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Asw_s_mm2_m": {
+                "type": "number",
+                "description": "A_sw/s colocada declarada por el usuario, mm²/m."
+              },
+              "s_mm": {
+                "type": "number",
+                "description": "Separación longitudinal entre estribos, mm."
+              }
+            },
+            "required": [
+              "Asw_s_mm2_m",
+              "s_mm"
+            ]
+          }
+        ],
+        "description": "Opcional. Sólo si el mensaje describe el estribo YA COLOCADO o propuesto (p. ej. «eØ8 c/15 cm, 2 ramas»): diámetro, ramas y separación, o bien A_sw/s y separación. Activa la verificación cumple/no cumple. No inventar la separación: si falta, preguntar. Si el mensaje no dice las ramas (p. ej. «8 c/15»), son 2: estribo simple (uno doble tiene 4), como en los ajustes de la oficina, y la respuesta lo dice. Convertir cm a mm."
+      },
+      "trial_stirrup": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "phi_mm": {
+            "type": "number",
+            "description": "Diámetro de la barra del estribo propuesto, mm."
+          },
+          "legs": {
+            "type": "integer",
+            "description": "Número de ramas verticales (entero ≥ 2; estribo simple = 2, doble = 4)."
+          }
+        },
+        "description": "Opcional. Sólo si la consulta pide ilustrar o proponer un estribo SIN separación (p. ej. «ilustrá con un estribo de dos ramas de 8 mm»). Si no dice las ramas, son 2 (estribo simple; uno doble tiene 4), y la respuesta lo dice. El motor devuelve en estribo_ilustrativo la separación límite, la adoptada (múltiplo de 10 mm hacia abajo), el área resultante y si es factible. No calcular la separación por cuenta propia.",
+        "required": [
+          "phi_mm",
+          "legs"
+        ]
+      }
+    },
+    "required": [
+      "norma",
+      "scope_confirmed",
+      "b_w",
+      "d",
+      "f_ck",
+      "f_yk",
+      "A_sl",
+      "f_ywk"
+    ]
+  }
+}

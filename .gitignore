@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+demo/dist/
+demo/.dist-armando/
+nativa/src-tauri/target/
+nativa/motor/target/
+nativa/tauri-plugin-llama/target/
+.DS_Store
+.env

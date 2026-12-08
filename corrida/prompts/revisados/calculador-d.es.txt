@@ -1,0 +1,8 @@
+Calculador
+
+- La función calcular_cortante hace los cálculos. Máximo: 2 llamadas.
+- Copiar cada dato como está en la consulta, con su unidad. No convertir unidades.
+- Escribir los decimales con punto. Escribir «kg» como kgf; «tn», «tf» y «ton» como t; «kgf/cm²» como kg/cm2.
+- Si la consulta no da el cortante: pasar las cargas, el vano y la sección.
+- Los números de la respuesta salen del resultado del calculador.
+- Si falta un dato o el caso está fuera del alcance: no llamar.

@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Calculadora de cortante</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>  :root {
+    --desk:#d9dcd6; --paper:#ffffff; --ink:#18222f; --muted:#5d6670; --rule:#cfdfd6; --rule-soft:#e9f1ec;
+    --pen:#1f3fa6; --pen-bg:#e9edfb; --red:#c0261c; --red-bg:#fbe9e7; --amber:#8f5a00; --amber-bg:#fdf1d8;
+    --field:#ffffff; --field-line:#b9c0c4; --shadow:0 1px 2px rgba(24,34,47,.12), 0 8px 24px rgba(24,34,47,.10);
+    --sans:"Barlow", system-ui, sans-serif; --cond:"Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --desk:#121517; --paper:#1d2226; --ink:#e3e7ea; --muted:#9aa3ab; --rule:#2e3d37; --rule-soft:#232b28;
+      --pen:#9db0ff; --pen-bg:#232c4a; --red:#ff8f85; --red-bg:#3b1c1a; --amber:#f1c46b; --amber-bg:#352a12;
+      --field:#161a1d; --field-line:#3a4249; --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35); color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --desk:#121517; --paper:#1d2226; --ink:#e3e7ea; --muted:#9aa3ab; --rule:#2e3d37; --rule-soft:#232b28;
+    --pen:#9db0ff; --pen-bg:#232c4a; --red:#ff8f85; --red-bg:#3b1c1a; --amber:#f1c46b; --amber-bg:#352a12;
+    --field:#161a1d; --field-line:#3a4249; --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35); color-scheme:dark;
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--desk); color:var(--ink); font:16px/1.5 var(--sans); font-variant-numeric:tabular-nums; }
+  a { color:var(--pen); }
+  :focus-visible { outline:2px solid var(--pen); outline-offset:2px; }
+  .hidden { display:none !important; }
+  sub { font-size:.72em; }
+
+  .wrap { max-width:1360px; margin:0 auto; padding:20px 16px 48px; }
+  .head { margin-bottom:18px; }
+  .head p { margin:0 0 2px; font-size:.9rem; color:var(--muted); }
+  .head h1 { margin:0; font:700 1.75rem/1.15 var(--cond); letter-spacing:-.01em; }
+  .head h1 span { display:block; font:500 1.05rem/1.3 var(--sans); color:var(--muted); letter-spacing:0; margin-top:2px; }
+  .layout { display:grid; grid-template-columns:minmax(0, 330px) minmax(0, 1fr); gap:24px; align-items:start; }
+  @media (max-width: 960px) { .layout { grid-template-columns:minmax(0, 1fr); } }
+
+  aside { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; padding:2px 6px 2px 2px; }
+  @media (max-width: 960px) { aside { position:static; max-height:none; overflow:visible; padding:0; } }
+  fieldset { border:0; margin:0; padding:14px 0 6px; border-top:1px solid color-mix(in srgb, var(--ink) 14%, transparent); min-width:0; }
+  fieldset:first-of-type { border-top:0; padding-top:0; }
+  legend { float:left; width:100%; padding:0; margin:0 0 8px; font:600 1rem/1.3 var(--cond); }
+  legend + * { clear:both; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  label.f { display:flex; flex-direction:column; gap:3px; font-size:.9rem; margin-bottom:10px; }
+  .inp { display:flex; align-items:stretch; border:1px solid var(--field-line); border-radius:4px; background:var(--field); }
+  .inp:focus-within { border-color:var(--pen); box-shadow:0 0 0 2px color-mix(in srgb, var(--pen) 25%, transparent); }
+  .inp input { font:500 1rem var(--sans); color:var(--ink); background:transparent; border:0; padding:7px 9px; width:100%; min-width:0; outline:none; font-variant-numeric:tabular-nums; }
+  .inp span { padding:0 9px; color:var(--muted); font-size:.85rem; display:flex; align-items:center; white-space:nowrap; }
+  .seg { display:flex; gap:2px; padding:2px; border-radius:6px; background:color-mix(in srgb, var(--ink) 9%, transparent); margin-bottom:10px; }
+  .seg label { flex:1; text-align:center; font-size:.9rem; padding:6px 4px; cursor:pointer; border-radius:4px; color:var(--muted); }
+  .seg input { position:absolute; opacity:0; pointer-events:none; }
+  .seg label:has(input:checked) { background:var(--paper); color:var(--ink); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.15); }
+  .seg label:has(input:focus-visible) { outline:2px solid var(--pen); }
+  .hint { font-size:.85rem; color:var(--muted); margin:-2px 0 8px; }
+  button { font:600 .95rem var(--sans); padding:9px 14px; border-radius:4px; border:1px solid var(--pen); background:var(--pen); color:var(--paper); cursor:pointer; }
+  button.quiet { background:transparent; color:var(--pen); border-color:color-mix(in srgb, var(--pen) 40%, transparent); }
+  button.quiet:hover { background:var(--pen-bg); }
+  button:disabled { opacity:.6; cursor:progress; }
+  #go { width:100%; margin-top:4px; padding:11px; font-size:1rem; }
+  .status { font-size:.88rem; color:var(--red); margin:8px 0 0; min-height:1.3em; }
+  .sketch { display:block; width:100%; height:auto; margin:2px 0 6px; }
+  .sketch text { font:500 11px var(--sans); fill:var(--muted); }
+  .sketch text.k { fill:var(--pen); font-weight:600; }
+  .f-label { display:block; font-size:.9rem; margin:2px 0 4px; }
+  .scope { font-size:.88rem; color:var(--muted); border-top:1px solid color-mix(in srgb, var(--ink) 14%, transparent); padding-top:12px; margin-top:6px; }
+  .scope strong { color:var(--ink); font-weight:600; }
+  .scope ul { margin:4px 0 0; padding-left:18px; }
+
+  .sheet { background:var(--paper); box-shadow:var(--shadow); border-radius:2px; padding:22px 26px 30px; min-width:0; }
+  @media (max-width: 640px) { .sheet { padding:16px 14px 22px; } }
+  .cajetin { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); border:1.5px solid var(--ink); margin-bottom:22px; }
+  .cajetin > div { padding:5px 9px 6px; border-left:1px solid var(--ink); border-top:1px solid var(--ink); min-width:0; }
+  .cajetin .t { grid-column:1 / 5; border-left:0; border-top:0; }
+  .cajetin .n { grid-column:5 / 7; border-top:0; }
+  .cajetin .c2 { grid-column:span 2; }
+  .cajetin .c2:nth-child(3) { border-left:0; }
+  .cajetin small { display:block; font-size:.72rem; color:var(--muted); line-height:1.2; }
+  .cajetin b { font:600 .98rem/1.3 var(--cond); }
+  .cajetin .t b { font:700 1.25rem/1.25 var(--cond); }
+  @media (max-width: 640px) { .cajetin { grid-template-columns:1fr 1fr; } .cajetin .t, .cajetin .n { grid-column:1 / -1; } .cajetin .n { border-left:0; border-top:1px solid var(--ink); } .cajetin .c2 { grid-column:span 1; } .cajetin > div:nth-child(odd) { border-left:0; } }
+
+  h2.h { font:700 1.2rem/1.3 var(--cond); margin:0 0 8px; }
+  .compare { width:100%; border-collapse:collapse; margin-bottom:26px; font-size:.95rem; }
+  .compare th, .compare td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--rule); vertical-align:top; }
+  .compare thead th { font:600 1rem var(--cond); border-bottom:1.5px solid var(--ink); }
+  .compare tbody th { font-weight:500; color:var(--muted); width:30%; }
+  .compare td .big { font-weight:700; font-size:1.15rem; }
+  .compare td small { color:var(--muted); display:block; }
+  .compare-wrap { overflow-x:auto; }
+  .eta { display:flex; align-items:center; gap:8px; }
+  .bar { flex:1; max-width:120px; height:4px; background:var(--rule-soft); border-radius:2px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--pen); }
+  .bar i.hi { background:var(--amber); } .bar i.over { background:var(--red); }
+  .mark { font-weight:700; white-space:nowrap; }
+  .compare small.practica { color:var(--amber); }
+  .practica-nota { font-size:.82rem; color:var(--muted); margin:6px 0 16px; max-width:75ch; }
+  .mark.ok { color:var(--pen); } .mark.bad { color:var(--red); } .mark.warn { color:var(--amber); }
+
+  .tabs { display:flex; align-items:end; gap:4px 6px; flex-wrap:wrap; border-bottom:1.5px solid var(--ink); margin:0 0 4px; }
+  .tabs [role=tab] { background:none; border:1px solid transparent; border-bottom:0; border-radius:3px 3px 0 0; color:var(--muted); padding:7px 14px; font:600 1rem var(--cond); margin-bottom:-1.5px; }
+  .tabs [role=tab][aria-selected=true] { color:var(--ink); border-color:var(--ink); border-bottom:1.5px solid var(--paper); background:var(--paper); }
+  .tabs .sp { flex:1; }
+  .tabs .tools { display:flex; gap:6px; flex-wrap:wrap; padding-bottom:6px; }
+  .tabs .tools button { padding:5px 10px; font-size:.85rem; }
+
+  .pad { --cols:minmax(0, 9.5rem) minmax(0, 1fr) minmax(0, 11.5rem); }
+  .pad-head, .step { display:grid; grid-template-columns:var(--cols); column-gap:18px; }
+  .pad-head { font-size:.8rem; color:var(--muted); padding:6px 0; border-bottom:1px solid var(--rule); }
+  .pad-head span:last-child { text-align:right; }
+  .sec { font:700 1.05rem/1.3 var(--cond); margin:22px 0 0; padding:0 0 4px; border-bottom:1.5px solid var(--ink); }
+  .step { padding:12px 0; border-bottom:1px solid var(--rule); position:relative; break-inside:avoid; }
+  .step.fail::before { content:""; position:absolute; left:-14px; top:10px; bottom:10px; width:3px; background:var(--red); }
+  .ref { font-size:.85rem; color:var(--muted); min-width:0; }
+  .ref .no { display:block; font:600 .85rem var(--cond); color:var(--ink); margin-bottom:2px; }
+  .cite { font:500 .85rem/1.35 var(--sans); color:var(--pen); background:none; border:0; padding:0; text-align:left; cursor:pointer; text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--pen) 35%, transparent); text-underline-offset:2px; }
+  .cite:hover { text-decoration-color:var(--pen); }
+  .cite.static { color:var(--muted); cursor:default; text-decoration:none; }
+  .ref .derived { display:block; font-size:.78rem; margin-top:2px; }
+  .work { min-width:0; }
+  .work h3 { margin:0 0 4px; font:600 1rem/1.35 var(--sans); }
+  .math { overflow-x:auto; overflow-y:hidden; padding:1px 0; }
+  .math .katex-display { margin:.25em 0; text-align:left; }
+  .math .katex-display > .katex { text-align:left; }
+  .math.sub { color:color-mix(in srgb, var(--ink) 82%, var(--paper)); }
+  .work .note { font-size:.88rem; color:var(--muted); margin:4px 0 0; }
+  .work .note.rev { color:var(--amber); background:var(--amber-bg); padding:4px 8px; border-radius:3px; }
+  .work .check { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; font-size:.9rem; margin-top:6px; }
+  .out { text-align:right; min-width:0; }
+  .out .val { display:inline-block; font-weight:600; font-size:1.02rem; white-space:nowrap; padding-bottom:1px; }
+  .out .val small { font-weight:400; color:var(--muted); font-size:.85rem; }
+  .step.key .out .val { border-bottom:3px double var(--ink); }
+  .out .gov { display:block; font-size:.8rem; color:var(--pen); font-weight:600; margin-top:3px; }
+  .src { grid-column:2 / -1; margin-top:8px; padding:8px 12px; font-size:.88rem; background:var(--rule-soft); border-left:3px solid var(--pen); max-width:75ch; }
+  .src b { font-weight:600; }
+  @media (max-width: 760px) {
+    .pad-head { display:none; }
+    .step { grid-template-columns:minmax(0, 1fr); row-gap:4px; }
+    .ref { display:flex; gap:4px 10px; flex-wrap:wrap; align-items:baseline; }
+    .ref .no { display:inline; margin:0; }
+    .out { text-align:left; }
+    .src { grid-column:1; }
+    .step.fail::before { left:-10px; }
+  }
+  .datos { width:100%; border-collapse:collapse; font-size:.95rem; }
+  .datos td { padding:4px 0; border-bottom:1px dotted var(--rule); }
+  .datos td.s { width:4.5rem; color:var(--muted); }
+  .datos td.v { text-align:right; white-space:nowrap; font-weight:500; }
+  .resumen { margin:20px 0 0; padding:12px 14px; border:1.5px solid var(--ink); font-weight:500; }
+  .resumen b { font-family:var(--cond); }
+  .alert { color:var(--red); background:var(--red-bg); padding:12px 14px; border-radius:3px; }
+  .waiting { color:var(--muted); padding:32px 0 8px; max-width:60ch; }
+  details.raw { margin-top:26px; font-size:.9rem; }
+  details.raw summary { cursor:pointer; color:var(--muted); }
+  pre { background:var(--rule-soft); padding:12px; overflow:auto; font-size:.75rem; max-height:420px; }
+  .fuentes, .print-title { display:none; }
+  footer { margin-top:20px; color:var(--muted); font-size:.85rem; max-width:90ch; }
+
+  @media print {
+    @page { size:A4; margin:16mm 14mm 18mm;
+      @top-left { content:"Memoria de cálculo de armadura transversal"; font:9pt "Barlow", sans-serif; color:#555; }
+      @bottom-right { content:"Hoja " counter(page) " de " counter(pages); font:9pt "Barlow", sans-serif; color:#555; } }
+    :root, :root[data-theme] { --paper:#fff; --ink:#000; --muted:#444; --rule:#bbb; --rule-soft:#f1f1f1; --pen:#1f3fa6; --red:#b3261e; --amber:#7a4b00; --amber-bg:#fff; color-scheme:light; }
+    body { background:#fff; font-size:10pt; }
+    .wrap { padding:0; max-width:none; }
+    .head, aside, .tabs, details.raw, footer { display:none !important; }
+    .layout { display:block; }
+    .sheet { box-shadow:none; padding:0; }
+    .panel { display:block !important; break-before:page; }
+    .panel:first-of-type { break-before:auto; margin-top:8mm; }
+    .print-title { display:block; font:700 13pt var(--cond); margin:0 0 6px; }
+    .pad { --cols:30mm minmax(0, 1fr) 36mm; }
+    .pad-head, .step { grid-template-columns:var(--cols) !important; }
+    .pad-head { display:grid !important; }
+    .ref { display:block !important; }
+    .ref .no { display:block !important; }
+    .out { text-align:right !important; }
+    .src { display:none !important; }
+    .cite { color:#000; text-decoration:none; }
+    .math { overflow:visible; }
+    .fuentes { display:block; break-before:page; }
+    .fuentes ol { padding-left:18px; font-size:9pt; }
+    .fuentes li { margin-bottom:8px; break-inside:avoid; }
+    .sec { break-after:avoid; }
+    .compare { break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <p><a href="/">TFG · Cortante y LLM</a></p>
+    <h1>Calculadora de armadura transversal<span>Vigas de hormigón armado según el Código Estructural (Anejo 19) y la NBR 6118:2023</span></h1>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <form id="f" novalidate>
+        <fieldset>
+          <legend>Norma</legend>
+          <div class="seg">
+            <label><input type="radio" name="norma" value="AMBAS" checked>Ambas</label>
+            <label><input type="radio" name="norma" value="CE">CE</label>
+            <label><input type="radio" name="norma" value="NBR">NBR</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Sección</legend>
+          <svg class="sketch" id="sketch" viewBox="0 0 300 150" role="img" aria-label="Esquema de la sección"></svg>
+          <div class="row">
+            <label class="f"><span>Ancho b<sub>w</sub></span><span class="inp"><input name="b_w" inputmode="decimal" value="30"><span>cm</span></span></label>
+            <label class="f"><span>Altura útil d</span><span class="inp"><input name="d" inputmode="decimal" value="36"><span>cm</span></span></label>
+          </div>
+          <label class="f"><span>Armadura longitudinal traccionada A<sub>sl</sub></span><span class="inp"><input name="A_sl" inputmode="decimal" value="9"><span>cm²</span></span></label>
+          <label class="f"><span>Armadura superior A<sub>s,sup</sub> (opcional)</span><span class="inp"><input name="A_ssup" inputmode="decimal" placeholder="—"><span>cm²</span></span></label>
+          <p class="hint">Se dibuja y figura en los datos; no interviene en el cálculo a cortante.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Materiales</legend>
+          <div class="row">
+            <label class="f"><span>f<sub>ck</sub> hormigón</span><span class="inp"><input name="f_ck" inputmode="decimal" value="30"><span>MPa</span></span></label>
+            <label class="f"><span>f<sub>yk</sub> longitudinal</span><span class="inp"><input name="f_yk" inputmode="decimal" value="500"><span>MPa</span></span></label>
+          </div>
+          <label class="f"><span>f<sub>ywk</sub> estribos</span><span class="inp"><input name="f_ywk" inputmode="decimal" value="420"><span>MPa</span></span></label>
+          <p class="hint">f<sub>ck</sub> entre 20 y 50 MPa.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Solicitación de cálculo</legend>
+          <div class="seg">
+            <label><input type="radio" name="demanda" value="V" checked>Cortante V<sub>Sd</sub></label>
+            <label><input type="radio" name="demanda" value="q">Carga uniforme</label>
+          </div>
+          <div id="demV">
+            <label class="f"><span>V<sub>Sd</sub> en la sección</span><span class="inp"><input name="V_Sd" inputmode="decimal" value="100"><span>kN</span></span></label>
+          </div>
+          <div id="demQ" class="hidden">
+            <div class="row">
+              <label class="f"><span>q<sub>d</sub> mayorada</span><span class="inp"><input name="q" inputmode="decimal" value="40"><span>kN/m</span></span></label>
+              <label class="f"><span>Luz L</span><span class="inp"><input name="L" inputmode="decimal" value="6"><span>m</span></span></label>
+            </div>
+            <label class="f"><span>Ancho del apoyo a</span><span class="inp"><input name="a" inputmode="decimal" value="0.30"><span>m</span></span></label>
+            <span class="f-label">Sección de verificación</span>
+            <div class="seg">
+              <label><input type="radio" name="seccion" value="critica" checked>Crítica según norma</label>
+              <label><input type="radio" name="seccion" value="indicada">Indicada</label>
+            </div>
+            <div id="secX" class="hidden">
+              <label class="f"><span>Distancia horizontal desde el eje del apoyo izquierdo</span><span class="inp"><input name="x" inputmode="decimal" placeholder="x"><span>m</span></span></label>
+            </div>
+            <svg class="sketch" id="alzado" viewBox="0 0 300 130" role="img" aria-label="Alzado del extremo de la viga con el apoyo y la sección de verificación"></svg>
+            <p class="hint" id="secHint">Viga biapoyada con carga uniforme en toda la luz. Las distancias se miden en horizontal desde el eje del apoyo. Las bielas se comprueban con el cortante en el eje del apoyo.</p>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Estribos</legend>
+          <div class="seg">
+            <label><input type="radio" name="estribo" value="no" checked>Sólo A<sub>sw</sub>/s</label>
+            <label><input type="radio" name="estribo" value="prueba">Proponer s</label>
+            <label><input type="radio" name="estribo" value="colocado">Verificar</label>
+          </div>
+          <div id="estPhi" class="row hidden">
+            <label class="f"><span>Diámetro φ</span><span class="inp"><input name="phi" inputmode="decimal" value="8"><span>mm</span></span></label>
+            <label class="f"><span>Ramas</span><span class="inp"><input name="legs" inputmode="numeric" value="2"><span>n</span></span></label>
+          </div>
+          <div id="estS" class="hidden">
+            <label class="f"><span>Separación s</span><span class="inp"><input name="s" inputmode="decimal" value="15"><span>cm</span></span></label>
+          </div>
+        </fieldset>
+        <button id="go" type="submit" disabled>Cargando el motor…</button>
+        <p id="status" class="status" role="status"></p>
+        <div class="scope">
+          <strong>Hipótesis fijas</strong>
+          <ul>
+            <li>Viga rectangular, simplemente apoyada, de canto constante, sin axil ni pretensado.</li>
+            <li>Estribos verticales (α = 90°). Con V<sub>Sd</sub> dado, sin reducción cerca del apoyo; con carga uniforme, sección crítica según cada norma y bielas con el cortante en el eje del apoyo.</li>
+            <li>CE: Anejo 19 con cot θ = 2. NBR: Modelo I con θ = 45°.</li>
+          </ul>
+        </div>
+      </form>
+    </aside>
+
+    <main class="sheet" id="out" aria-live="polite">
+      <p class="waiting">Cargando el motor de cálculo. La primera vez tarda unos segundos; después calcula al instante.</p>
+    </main>
+  </div>
+
+  <footer>Corre en el navegador el mismo motor en Python que usa el laboratorio, y los datos no salen de esta máquina. El motor se contrastó con las soluciones de referencia de los 60 casos del banco de evaluación. Los resultados no reemplazan la verificación de un profesional.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>const PY_FILES = ['calculator.py', 'load_effects.py', 'memoria.py', 'engine/__init__.py', 'engine/models.py',
+  'engine/cte_shear.py', 'engine/nbr_shear.py', 'engine/compare.py', 'engine/metrics.py'];
+const NAMES = { CE: 'Código Estructural, Anejo 19', NBR: 'NBR 6118:2023' };
+const form = document.getElementById('f'), go = document.getElementById('go');
+const statusEl = document.getElementById('status'), out = document.getElementById('out');
+let calc = null, corpus = {}, last = null, tab = 'CE', engineRev = '';
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fmt = (v, d = 2) => Number(v).toLocaleString('es-PY', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtN = v => Number.isFinite(v) ? Number(v).toLocaleString('es-PY', { maximumFractionDigits: 2 }) : '—';
+const tex = (src, display = true) => { try { return katex.renderToString(src, { displayMode: display, throwOnError: false }); } catch { return esc(src); } };
+
+async function boot() {
+  try {
+    const [py, corpusRes] = await Promise.all([loadPyodide(), fetch('py/corpus.json', { cache: 'no-cache' })]);
+    if (corpusRes.ok) for (const d of (await corpusRes.json()).documents) corpus[d.id] = d;
+    py.FS.mkdirTree('/calc/engine');
+    await Promise.all(PY_FILES.map(async name => {
+      const res = await fetch('py/' + name, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('no se pudo cargar ' + name);
+      py.FS.writeFile('/calc/' + name, await res.text());
+    }));
+    py.runPython(`
+import sys, json
+sys.path.insert(0, '/calc')
+import calculator, memoria
+def run(payload):
+    try:
+        result = memoria.build(json.loads(payload))
+    except (ValueError, TypeError, KeyError, OverflowError, ZeroDivisionError, AssertionError) as exc:
+        result = {'status': 'invalid_input', 'error': str(exc)}
+    return json.dumps(result, ensure_ascii=False, allow_nan=False)
+`);
+    calc = py.globals.get('run');
+    engineRev = py.runPython('calculator.ENGINE_COMMIT');
+    go.disabled = false; go.textContent = 'Calcular';
+    form.requestSubmit();
+  } catch (e) {
+    go.textContent = 'Motor no disponible';
+    out.innerHTML = `<p class="alert">No se pudo iniciar el motor (${esc(e.message)}). Recargá la página; si persiste, probá con otro navegador.</p>`;
+  }
+}
+boot();
+
+const clean = v => Number(v.toPrecision(12));
+const num = name => { const raw = form.elements[name].value.trim().replace(',', '.'); return raw === '' ? NaN : Number(raw); };
+const radio = name => form.querySelector(`input[name="${name}"]:checked`).value;
+
+function toggle() {
+  const dem = radio('demanda'), est = radio('estribo');
+  document.getElementById('demV').classList.toggle('hidden', dem !== 'V');
+  document.getElementById('demQ').classList.toggle('hidden', dem !== 'q');
+  document.getElementById('secX').classList.toggle('hidden', radio('seccion') !== 'indicada');
+  document.getElementById('estPhi').classList.toggle('hidden', est === 'no');
+  document.getElementById('estS').classList.toggle('hidden', est !== 'colocado');
+}
+
+function sketch() {
+  const svg = document.getElementById('sketch');
+  const bw = num('b_w'), d = num('d');
+  if (!(bw > 0 && d > 0)) { svg.innerHTML = ''; return; }
+  const h = d + 4, k = Math.min(170 / bw, 120 / h);
+  const W = bw * k, H = h * k, x0 = 95 + (170 - W) / 2 - 20, y0 = 8, yd = y0 + d * k;
+  const c = 2.5 * k, r = Math.max(2.5, Math.min(5, 0.8 * k));
+  const n = Math.max(2, Math.min(6, Math.round(bw / 8)));
+  const bars = Array.from({ length: n }, (_, i) => x0 + c + r + i * (W - 2 * c - 2 * r) / (n - 1));
+  const est = radio('estribo') !== 'no', xr = x0 + W + 12;
+  svg.innerHTML = `
+    <rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="color-mix(in srgb, var(--ink) 7%, transparent)" stroke="var(--ink)" stroke-width="1.5"/>
+    <rect x="${x0 + c}" y="${y0 + c}" width="${W - 2 * c}" height="${H - 2 * c}" rx="3" fill="none" stroke="var(--pen)" stroke-width="1.2" ${est ? '' : 'stroke-dasharray="4 3"'}/>
+    ${bars.map(x => `<circle cx="${x}" cy="${yd}" r="${r}" fill="var(--ink)"/>`).join('')}
+    ${[bars[0], bars[n - 1]].map(x => `<circle cx="${x}" cy="${y0 + c + r}" r="${r * 0.85}" fill="var(--ink)"/>`).join('')}
+    <text x="${x0 - 8}" y="${y0 + c + r + 4}" text-anchor="end">A<tspan dy="3" font-size="8">s,sup</tspan>${num('A_ssup') > 0 ? `<tspan dy="-3"> = ${fmtN(num('A_ssup'))} cm²</tspan>` : ''}</text>
+    <path d="M${xr} ${y0}V${yd}M${xr - 4} ${y0}h8M${xr - 4} ${yd}h8" stroke="var(--muted)"/>
+    <text x="${xr + 7}" y="${(y0 + yd) / 2 + 4}">d = ${fmtN(d)} cm</text>
+    <path d="M${x0} ${y0 + H + 10}h${W}M${x0} ${y0 + H + 6}v8M${x0 + W} ${y0 + H + 6}v8" stroke="var(--muted)"/>
+    <text x="${x0 + W / 2}" y="${y0 + H + 24}" text-anchor="middle">b<tspan dy="3" font-size="8">w</tspan><tspan dy="-3"> = ${fmtN(bw)} cm</tspan></text>
+    <text x="${x0 - 8}" y="${yd + 4}" text-anchor="end">A<tspan dy="3" font-size="8">sl</tspan><tspan dy="-3"> = ${fmtN(num('A_sl'))} cm²</tspan></text>`;
+  svg.setAttribute('viewBox', `0 0 300 ${Math.ceil(y0 + H + 30)}`);
+}
+
+function alzado() {
+  const svg = document.getElementById('alzado');
+  const a = num('a'), d = num('d') / 100, crit = radio('seccion') === 'critica';
+  if (!(a > 0 && d > 0)) { svg.innerHTML = ''; return; }
+  const n = radio('norma'), marks = [];
+  if (crit) {
+    if (n !== 'NBR') marks.push(['CE', a / 2 + d]);
+    if (n !== 'CE') marks.push(['NBR', a / 2 + d / 2]);
+  } else if (num('x') >= 0) marks.push(['x', num('x')]);
+  const h = d * 1.1, x0m = -a / 2 - 0.12, x1m = Math.max(a / 2 + d, ...marks.map(m => m[1])) + 0.25;
+  const k = Math.min(280 / (x1m - x0m), 95 / h), X = m => 10 + (m - x0m) * k;
+  const top = 26, bot = top + h * k, sup = 12;
+  const yRow = (i) => bot + sup + 16 + i * 14;
+  let g = `<path d="M${X(x0m)} ${top}H${X(x1m) - 6}l6 ${h * k / 3}l-8 ${h * k / 3}l4 ${h * k / 3}H${X(x0m)}Z" fill="color-mix(in srgb, var(--ink) 7%, transparent)" stroke="var(--ink)" stroke-width="1.2"/>`;
+  g += `<rect x="${X(-a / 2)}" y="${bot}" width="${a * k}" height="${sup}" fill="var(--ink)" opacity=".75"/>`;
+  g += `<path d="M${X(0)} ${top - 8}V${bot + sup + 4}" stroke="var(--muted)" stroke-dasharray="6 2 1 2"/>`;
+  g += `<path d="M${X(a / 2)} ${top}V${bot}" stroke="var(--muted)" stroke-dasharray="3 2"/>`;
+  g += `<path d="M${X(a / 2)} ${bot}L${X(a / 2 + d)} ${bot - d * k}" stroke="var(--muted)" stroke-dasharray="2 2"/>`;
+  g += `<text x="${X(0)}" y="${top - 11}" text-anchor="middle">eje</text><text x="${X(a / 2) + 3}" y="${top - 2}">cara</text>`;
+  marks.forEach(([l, x], i) => {
+    g += `<path d="M${X(x)} ${top - 4}V${bot + 4}" stroke="var(--pen)" stroke-width="1.6"/>`;
+    g += `<text class="k" x="${X(x) + 3}" y="${top + 10 + i * 12}">${l}</text>`;
+    g += `<path d="M${X(0)} ${yRow(i)}H${X(x)}M${X(0)} ${yRow(i) - 3}v6M${X(x)} ${yRow(i) - 3}v6" stroke="var(--muted)"/>`;
+    g += `<text x="${X(x) + 4}" y="${yRow(i) + 4}">${l === 'x' ? '' : l + ' '}x = ${fmtN(x)} m</text>`;
+  });
+  svg.innerHTML = g;
+  svg.setAttribute('viewBox', `0 0 300 ${Math.ceil(yRow(marks.length - 1 < 0 ? 0 : marks.length - 1) + 8)}`);
+}
+const redraw = () => { sketch(); alzado(); };
+form.addEventListener('input', redraw);
+form.addEventListener('change', () => { toggle(); redraw(); });
+toggle();
+redraw();
+
+function payload() {
+  const data = { norma: radio('norma'), scope_confirmed: true,
+    b_w: clean(num('b_w') * 10), d: clean(num('d') * 10), f_ck: num('f_ck'), f_yk: num('f_yk'),
+    A_sl: clean(num('A_sl') * 100), f_ywk: num('f_ywk') };
+  const check = [data.b_w, data.d, data.f_ck, data.f_yk, data.A_sl, data.f_ywk];
+  if (radio('demanda') === 'V') { data.V_Sd = num('V_Sd'); check.push(data.V_Sd); }
+  else {
+    const q = num('q'), L = num('L'), a = num('a'), seccion = radio('seccion');
+    data.loading = { model: 'simply_supported', load_basis: 'design', analysis: 'static', L_m: L, side: 'envelope',
+      fixed_loads: [{ type: 'linear', start_m: 0, end_m: L, w_start_kN_m: q, w_end_kN_m: q }] };
+    data.apoyo = { ancho_m: a, seccion };
+    check.push(q, L, a);
+    if (seccion === 'indicada') { data.loading.section_x_m = num('x'); check.push(data.loading.section_x_m); }
+  }
+  const est = radio('estribo');
+  if (est !== 'no') {
+    const spec = { phi_mm: num('phi'), legs: num('legs') };
+    check.push(spec.phi_mm, spec.legs);
+    if (est === 'colocado') { data.installed_stirrups = { ...spec, s_mm: clean(num('s') * 10) }; check.push(data.installed_stirrups.s_mm); }
+    else data.trial_stirrup = spec;
+  }
+  return check.every(Number.isFinite) ? data : null;
+}
+
+function resultText(r) {
+  if (!r || r.valor == null) return '';
+  const u = r.unidad;
+  if (u === 'mm²/m') return `${fmt(r.valor / 100)} <small>cm²/m</small>`;
+  if (u === 'mm' && r.valor >= 100) return `${fmt(r.valor / 10, 1)} <small>cm</small>`;
+  const d = Math.abs(r.valor) >= 100 ? 1 : Math.abs(r.valor) >= 1 ? 3 : Math.abs(r.valor) >= 0.01 ? 4 : 6;
+  return `${Number(r.valor).toLocaleString('es-PY', { maximumFractionDigits: d })}${u ? ` <small>${esc(u)}</small>` : ''}`;
+}
+
+function bar(ratio) {
+  if (ratio == null) return '';
+  const cls = ratio > 1 ? 'over' : ratio > 0.9 ? 'hi' : '';
+  return `<span class="bar" aria-hidden="true"><i class="${cls}" style="width:${Math.min(ratio, 1) * 100}%"></i></span>`;
+}
+const mark = (ok, yes = 'Cumple', no = 'No cumple') => ok === true ? `<span class="mark ok">✓ ${yes}</span>`
+  : ok === false ? `<span class="mark bad">✗ ${no}</span>` : '<span class="mark warn">No evaluable</span>';
+
+function check(c) {
+  if (!c) return '';
+  const u = c.utilizacion != null ? `<span>η = ${fmt(c.utilizacion * 100, 0)} %</span>${bar(c.utilizacion)}` : '';
+  return `<div class="check">${mark(c.cumple)}<span>${esc(c.texto || '')}</span>${u}</div>`;
+}
+
+let cited = [];
+const citeNo = id => { let i = cited.indexOf(id); if (i < 0) { cited.push(id); i = cited.length - 1; } return i + 1; };
+
+let stepNo = 0;
+function renderStep(label, p) {
+  stepNo += 1;
+  const id = `${label}-${stepNo}`;
+  const failed = p.comprobacion && p.comprobacion.cumple === false;
+  const r = p.resultado, src = p.fuente && corpus[p.fuente];
+  const cls = ['step', failed ? 'fail' : '', p.principal || p.gobierna ? 'key' : ''].join(' ');
+  let html = `<article class="${cls}" id="${id}"><div class="ref"><span class="no">${label}.${stepNo}</span>`;
+  html += src ? `<button type="button" class="cite cite-toggle" aria-expanded="false" aria-controls="${id}-src">${esc(p.clausula)} [${citeNo(p.fuente)}]</button>`
+              : `<span class="cite static">${esc(p.clausula)}</span>`;
+  if (!p.fuente) html += '<span class="derived">derivado de los pasos anteriores</span>';
+  html += `</div><div class="work"><h3>${esc(p.titulo)}</h3>`;
+  if (p.formula) html += `<div class="math">${tex(p.formula)}</div><div class="math sub">${tex(p.sustitucion)}${p.area ? tex('\\dfrac{A_{sw}}{s} = ' + p.area) : ''}</div>`;
+  if (r && r.texto) html += `<p class="note">${esc(r.texto)}</p>`;
+  html += check(p.comprobacion);
+  if (p.nota) html += `<p class="note ${/pendiente/.test(p.nota) ? 'rev' : ''}">${esc(p.nota)}</p>`;
+  html += '</div><div class="out">';
+  if (r && r.valor != null) html += `<span class="val">${tex(r.simbolo, false)} = ${resultText(r)}</span>`;
+  if (p.gobierna) html += '<span class="gov">gobierna</span>';
+  html += '</div>';
+  if (src) html += `<div class="src hidden" id="${id}-src"><b>${esc(src.title)}</b>, ${esc(src.edition)}, ${esc(src.clause)}.<br>${esc(src.text)}</div>`;
+  return html + '</article>';
+}
+
+let sup = NaN;
+const codeInput = (res, l) => res.calculo.por_norma?.[l]?.section_input ?? res.calculo.section_input;
+function datos(res, l) {
+  const c = codeInput(res, l), i = res.calculo.input;
+  const rows = [['Ancho del alma', 'b_w', `${fmt(c.b_w / 10, 1)} cm`], ['Altura útil', 'd', `${fmt(c.d / 10, 1)} cm`],
+    ['Armadura longitudinal traccionada', 'A_{sl}', `${fmt(c.A_sl / 100)} cm²`], ['Resistencia del hormigón', 'f_{ck}', `${fmt(c.f_ck, 1)} MPa`],
+    ['Acero longitudinal', 'f_{yk}', `${fmt(c.f_yk, 0)} MPa`], ['Acero de estribos', 'f_{ywk}', `${fmt(c.f_ywk, 0)} MPa`],
+    ['Cortante de cálculo', 'V_{Sd}', `${fmt(c.V_Sd)} kN${res.calculo.load_effects ? ' (de la carga, en la sección)' : ''}`]];
+  if (i.loading) {
+    const f = i.loading.fixed_loads[0];
+    rows.splice(6, 0, ['Carga uniforme mayorada', 'q_d', `${fmt(f.w_start_kN_m)} kN/m`], ['Luz entre ejes de apoyo', 'L', `${fmt(i.loading.L_m)} m`]);
+    if (i.apoyo) rows.splice(8, 0, ['Ancho del apoyo', 'a', `${fmt(i.apoyo.ancho_m)} m`],
+      ['Sección de verificación', 'x', `${fmt(res.calculo.results[l].apoyo.x_m, 3)} m ${i.apoyo.seccion === 'critica' ? '(crítica según norma)' : '(indicada)'}`]);
+    else rows.splice(8, 0, ['Sección de verificación', 'x', `${fmt(i.loading.section_x_m, 3)} m`]);
+  }
+  if (sup > 0) rows.push(['Armadura superior (no interviene en cortante)', 'A_{s,sup}', `${fmt(sup)} cm²`]);
+  if (i.trial_stirrup) rows.push(['Estribo propuesto', '', `${i.trial_stirrup.legs} ramas φ${i.trial_stirrup.phi_mm} mm`]);
+  if (i.installed_stirrups) rows.push(['Estribo colocado', '', `${i.installed_stirrups.legs} ramas φ${i.installed_stirrups.phi_mm} c/${fmt(i.installed_stirrups.s_mm / 10, 1)} cm`]);
+  return `<div class="sec">Datos</div><article class="step"><div class="ref">Enunciado</div><div class="work"><table class="datos">${rows.map(([a, s, v]) =>
+    `<tr><td>${a}</td><td class="s">${s ? tex(s, false) : ''}</td><td class="v">${v}</td></tr>`).join('')}</table></div><div class="out"></div></article>`;
+}
+
+function cajetin(res) {
+  const c = res.calculo.section_input, labels = Object.keys(res.memoria);
+  const fecha = new Date().toLocaleDateString('es-PY', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return `<div class="cajetin">
+    <div class="t"><small>Documento</small><b>Memoria de cálculo de armadura transversal</b></div>
+    <div class="n"><small>${labels.length > 1 ? 'Normas' : 'Norma'}</small><b>${labels.map(l => NAMES[l]).join(' y ')}</b></div>
+    <div class="c2"><small>Sección</small><b>${fmtN(c.b_w / 10)} × ${fmtN(c.d / 10)} cm, f<sub>ck</sub> ${fmtN(c.f_ck)} MPa</b></div>
+    <div><small>Cortante V<sub>Sd</sub></small><b>${labels.length > 1 && res.calculo.por_norma
+      ? labels.map(l => `${fmt(codeInput(res, l).V_Sd)} kN (${l})`).join(', ') : `${fmt(codeInput(res, labels[0]).V_Sd)} kN`}</b></div>
+    <div><small>Motor</small><b>${esc(engineRev)}</b></div>
+    <div class="c2"><small>Fecha</small><b>${fecha}</b></div>
+  </div>`;
+}
+
+function compare(res) {
+  const labels = Object.keys(res.memoria);
+  const ok = l => !res.memoria[l].redimensionar;
+  const col = fn => labels.map(l => `<td>${fn(res.memoria[l], res.calculo.results[l], l)}</td>`).join('');
+  const eta = (dem, cap) => { const u = dem / cap; return `<span class="eta"><span class="mark ${u <= 1 ? 'ok' : 'bad'}">${fmt(u * 100, 0)} %</span>${bar(u)}</span>`; };
+  const rows = [['Resultado', col((m, row) => m.redimensionar ? mark(false, '', 'Redimensionar la sección')
+    : row.verificacion_estribos ? mark(row.verificacion_estribos.cumple, 'El estribo colocado cumple', 'El estribo colocado no cumple')
+    : mark(true, 'Sección verificada'))]];
+  rows.push(['A<sub>sw</sub>/s a disponer', col((m, row, l) => ok(l)
+    ? `<span class="big">${fmt(row.Asw_s_gobernante_mm2_m / 100)}</span> cm²/m<small>gobierna la ${row.Asw_s_calculo_mm2_m >= row.Asw_s_minima_mm2_m ? 'de cálculo' : 'mínima'}</small>` : `<small>${esc(m.resumen)}</small>`)]);
+  rows.push(['Separación máxima', col((m, row, l) => ok(l) ? `<span class="big">${fmt(Math.floor(row.s_max_mm + 1e-9) / 10, 1)}</span> cm`
+    + (row.s_max_mm > 250 ? '<small class="practica">Supera el límite práctico de 20–25 cm (*)</small>' : '') : '—')]);
+  if (res.calculo.apoyo) {
+    rows.splice(1, 0, ['Sección de verificación', col((m, row) => `<span class="big">${fmt(row.apoyo.x_m, 2)}</span> m<small>${esc(row.apoyo.regla)}</small>`)],
+      ['Cortante en la sección', col((m, row) => `<span class="big">${fmt(row.apoyo.V_Sd_kN, 1)}</span> kN`)]);
+  }
+  rows.push(['Compresión en las bielas', col((m, row, l) => `${eta(row.apoyo ? row.apoyo.V_eje_kN : row.traza_motor.result.V_Sd_kN, row.V_Rd_max_kN)}<small>${l === 'CE' ? 'V<sub>Rd,max</sub>' : 'V<sub>Rd2</sub>'} = ${fmt(row.V_Rd_max_kN, 1)} kN${row.apoyo ? ', con V en el eje del apoyo' : ''}</small>`)]);
+  if (labels.some(l => res.calculo.results[l].estribo_ilustrativo)) rows.push(['Estribo propuesto', col((m, row) => { const e = row.estribo_ilustrativo;
+    return !e ? '—' : e.factible ? `<span class="big">${e.legs} φ${e.phi_mm} c/${fmt(e.s_adoptada_mm / 10, 0)}</span> cm<small>${fmt(e.Asw_s_adoptada_mm2_m / 100)} cm²/m</small>` : `<small>${esc(e.motivo)}</small>`; })]);
+  if (labels.some(l => res.calculo.results[l].verificacion_estribos?.comprobaciones.area.utilizacion != null)) {
+    rows.push(['Área del estribo colocado', col((m, row) => { const a = row.verificacion_estribos?.comprobaciones.area; return a?.utilizacion != null ? eta(a.Asw_s_exigida_mm2_m, a.Asw_s_colocada_mm2_m) : '—'; })]);
+    rows.push(['Separación colocada', col((m, row) => { const s = row.verificacion_estribos?.comprobaciones.separacion; return s?.s_max_mm ? eta(s.s_mm, s.s_max_mm) : '—'; })]);
+  }
+  return `<h2 class="h">Resumen</h2><div class="compare-wrap"><table class="compare"><thead><tr><th></th>${labels.map(l => `<th>${NAMES[l]}</th>`).join('')}</tr></thead><tbody>`
+    + rows.map(([h, cells]) => `<tr><th>${h}</th>${cells}</tr>`).join('') + '</tbody></table></div>'
+    + '<p class="practica-nota">(*) Recomendación de práctica, no comprobación normativa: en la zona central no superar 20–25 cm entre estribos. '
+    + 'La EHE-98 limitaba la separación a 30 cm en todos los casos (§44.2.3.4.1) y, para controlar la fisuración inclinada, la reducía a 20 cm o menos '
+    + 'cuando los estribos resisten una parte apreciable del cortante (tabla 49.3). El Código Estructural y la NBR 6118 vigentes no imponen este límite; '
+    + 'el resultado del cálculo no cambia.</p>';
+}
+
+function render(res) {
+  if (res.status === 'invalid_input') { out.innerHTML = `<p class="alert">${esc(res.error)}</p>`; last = null; return; }
+  last = res; cited = [];
+  Object.assign(corpus, res.fuentes_extra || {});
+  const labels = Object.keys(res.memoria);
+  if (!labels.includes(tab)) tab = labels[0];
+  let html = cajetin(res) + compare(res);
+  html += `<div class="tabs" role="tablist">${labels.map(l => `<button type="button" role="tab" data-tab="${l}" aria-selected="${l === tab}">Memoria ${l}</button>`).join('')}`
+    + '<span class="sp"></span><span class="tools"><button type="button" class="quiet" id="cites">Mostrar fuentes</button><button type="button" id="pdf">Descargar PDF</button></span></div>';
+  for (const l of labels) {
+    stepNo = 0;
+    html += `<section class="panel pad ${l === tab ? '' : 'hidden'}" data-panel="${l}" role="tabpanel"><h2 class="print-title">Memoria de cálculo según ${NAMES[l]}</h2>`
+      + '<div class="pad-head"><span>Referencia</span><span>Cálculo</span><span>Resultado</span></div>';
+    html += datos(res, l);
+    for (const s of res.memoria[l].secciones) html += `<div class="sec">${esc(s.titulo)}</div>` + s.pasos.map(p => renderStep(l, p)).join('');
+    html += `<p class="resumen"><b>Resultado.</b> ${esc(res.memoria[l].resumen)}</p></section>`;
+  }
+  html += `<section class="fuentes"><h2 class="h">Fuentes citadas</h2><ol>${cited.map(id => { const s = corpus[id];
+    return `<li><b>${esc(s.title)}</b>, ${esc(s.edition)}, ${esc(s.clause)}.<br>${esc(s.text)}</li>`; }).join('')}</ol>
+    <p style="font-size:9pt;color:#444">Calculado con el motor ${esc(engineRev)} en ${esc(location.host + location.pathname)}. No reemplaza la verificación de un profesional.</p></section>`;
+  html += `<details class="raw"><summary>Salida completa del motor (JSON)</summary><p><button type="button" class="quiet" id="json">Copiar JSON</button></p><pre>${esc(JSON.stringify(res.calculo, null, 2))}</pre></details>`;
+  out.innerHTML = html;
+}
+
+function pdfName() {
+  const c = last.calculo.section_input;
+  return `memoria-cortante-${Object.keys(last.memoria).join('-')}-bw${fmtN(c.b_w / 10)}-d${fmtN(c.d / 10)}-V${fmtN(c.V_Sd)}`.replace(/,/g, '.');
+}
+
+out.addEventListener('click', ev => {
+  const t = ev.target.closest('button');
+  if (!t) return;
+  if (t.dataset.tab) {
+    tab = t.dataset.tab;
+    out.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+    out.querySelectorAll('.panel').forEach(p => p.classList.toggle('hidden', p.dataset.panel !== tab));
+  } else if (t.classList.contains('cite-toggle')) {
+    const open = t.getAttribute('aria-expanded') !== 'true';
+    t.setAttribute('aria-expanded', open);
+    document.getElementById(t.getAttribute('aria-controls')).classList.toggle('hidden', !open);
+  } else if (t.id === 'cites') {
+    const toggles = [...out.querySelectorAll('.cite-toggle')];
+    const open = !toggles.every(b => b.getAttribute('aria-expanded') === 'true');
+    toggles.forEach(b => { b.setAttribute('aria-expanded', open); document.getElementById(b.getAttribute('aria-controls')).classList.toggle('hidden', !open); });
+    t.textContent = open ? 'Ocultar fuentes' : 'Mostrar fuentes';
+  } else if (t.id === 'pdf' && last) {
+
+    const title = document.title;
+    document.title = pdfName();
+    window.addEventListener('afterprint', () => { document.title = title; }, { once: true });
+    window.print();
+  } else if (t.id === 'json' && last) {
+    navigator.clipboard.writeText(JSON.stringify(last, null, 2)).then(() => { t.textContent = 'Copiado'; setTimeout(() => { t.textContent = 'Copiar JSON'; }, 1500); });
+  }
+});
+
+form.addEventListener('submit', ev => {
+  ev.preventDefault();
+  if (!calc) return;
+  const data = payload();
+  sup = num('A_ssup');
+  if (!data) { statusEl.textContent = 'Completá todos los campos visibles con números.'; return; }
+  statusEl.textContent = '';
+  try { render(JSON.parse(calc(JSON.stringify(data)))); }
+  catch (e) { out.innerHTML = `<p class="alert">Error inesperado del motor: ${esc(e.message)}</p>`; }
+});
+</script>
+</body>
+</html>

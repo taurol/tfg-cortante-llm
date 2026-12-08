@@ -1,0 +1,809 @@
+{
+  "name": "calcular_cortante",
+  "description": "Calcula la armadura transversal de una sección con CE, NBR o las dos. Con estribo colocado, da el dictamen. Copiar cada dato como está en la consulta, con su unidad. De cada par va uno y el otro es null: canto_util o recubrimiento; barras_longitudinales o area_longitudinal; cortante o cargas.",
+  "parameters": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "norma": {
+        "type": "string",
+        "enum": [
+          "CE",
+          "NBR",
+          "AMBAS"
+        ],
+        "description": "AMBAS solo si la consulta pide comparar."
+      },
+      "alcance_confirmado": {
+        "type": "boolean",
+        "description": "true si el caso está dentro del alcance de la oficina."
+      },
+      "seccion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ancho": {
+            "type": "number"
+          },
+          "altura": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "null si la consulta no la da."
+          },
+          "unidad": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "m"
+            ]
+          }
+        },
+        "required": [
+          "ancho",
+          "altura",
+          "unidad"
+        ]
+      },
+      "canto_util": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "valor": {
+                "type": "number"
+              },
+              "unidad": {
+                "type": "string",
+                "enum": [
+                  "mm",
+                  "cm",
+                  "m"
+                ]
+              }
+            },
+            "required": [
+              "valor",
+              "unidad"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Canto útil d que da la consulta."
+      },
+      "recubrimiento": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "valor": {
+                "type": "number"
+              },
+              "unidad": {
+                "type": "string",
+                "enum": [
+                  "mm",
+                  "cm",
+                  "m"
+                ]
+              },
+              "diametro_estribo": {
+                "type": "number"
+              },
+              "diametro_barra": {
+                "type": "number"
+              },
+              "unidad_diametros": {
+                "type": "string",
+                "enum": [
+                  "mm",
+                  "cm"
+                ]
+              }
+            },
+            "required": [
+              "valor",
+              "unidad",
+              "diametro_estribo",
+              "diametro_barra",
+              "unidad_diametros"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Para obtener d si la consulta no lo da. Una capa de barras."
+      },
+      "hormigon": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "designacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "C20/25",
+              "C25/30",
+              "C30/37",
+              "C35/45",
+              "C40/50",
+              "C45/55",
+              "C50/60",
+              "HA-20",
+              "HA-25",
+              "HA-30",
+              "HA-35",
+              "HA-40",
+              "HA-45",
+              "HA-50",
+              "C20",
+              "C25",
+              "C30",
+              "C35",
+              "C40",
+              "C45",
+              "C50",
+              null
+            ]
+          },
+          "resistencia": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unidad": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "MPa",
+              "kg/cm2",
+              null
+            ]
+          }
+        },
+        "required": [
+          "designacion",
+          "resistencia",
+          "unidad"
+        ],
+        "description": "Designación, o resistencia f_ck con unidad. De 20 a 50 MPa."
+      },
+      "acero_longitudinal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "designacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "B 400 S",
+              "B 500 S",
+              "B 400 SD",
+              "B 500 SD",
+              "CA-25",
+              "CA-50",
+              "CA-60",
+              null
+            ]
+          },
+          "resistencia": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unidad": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "MPa",
+              "kg/cm2",
+              null
+            ]
+          }
+        },
+        "required": [
+          "designacion",
+          "resistencia",
+          "unidad"
+        ],
+        "description": "Designación, o resistencia f_yk con unidad. Con NBR: CA-25, CA-50 o CA-60 (250, 500 o 600 MPa)."
+      },
+      "acero_estribos": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "designacion": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "B 400 S",
+                  "B 500 S",
+                  "B 400 SD",
+                  "B 500 SD",
+                  "CA-25",
+                  "CA-50",
+                  "CA-60",
+                  null
+                ]
+              },
+              "resistencia": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "unidad": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "MPa",
+                  "kg/cm2",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "designacion",
+              "resistencia",
+              "unidad"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "f_ywk. null si la consulta da un solo acero. Con NBR: CA-25, CA-50 o CA-60 (250, 500 o 600 MPa)."
+      },
+      "barras_longitudinales": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "grupos": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "cantidad": {
+                      "type": "integer"
+                    },
+                    "diametro": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "cantidad",
+                    "diametro"
+                  ]
+                },
+                "description": "Un grupo por diámetro."
+              },
+              "unidad_diametro": {
+                "type": "string",
+                "enum": [
+                  "mm",
+                  "cm"
+                ]
+              }
+            },
+            "required": [
+              "grupos",
+              "unidad_diametro"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Armadura longitudinal traccionada, por barras."
+      },
+      "area_longitudinal": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "valor": {
+                "type": "number"
+              },
+              "unidad": {
+                "type": "string",
+                "enum": [
+                  "mm2",
+                  "cm2"
+                ]
+              }
+            },
+            "required": [
+              "valor",
+              "unidad"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Armadura longitudinal traccionada, por área."
+      },
+      "cortante": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "valor": {
+                "type": "number",
+                "description": "Con el signo de la consulta."
+              },
+              "unidad": {
+                "type": "string",
+                "enum": [
+                  "kN",
+                  "kgf",
+                  "t"
+                ]
+              }
+            },
+            "required": [
+              "valor",
+              "unidad"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Cortante de cálculo en la sección."
+      },
+      "cargas": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "vano": {
+                "type": "number",
+                "description": "Distancia entre ejes de apoyos."
+              },
+              "unidad_vano": {
+                "type": "string",
+                "enum": [
+                  "mm",
+                  "cm",
+                  "m"
+                ]
+              },
+              "distancia": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Posición de la sección. null si desde = centro_vano."
+              },
+              "unidad_distancia": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "mm",
+                  "cm",
+                  "m",
+                  null
+                ]
+              },
+              "desde": {
+                "type": "string",
+                "enum": [
+                  "apoyo_izquierdo",
+                  "apoyo_derecho",
+                  "centro_vano"
+                ]
+              },
+              "lado": {
+                "type": "string",
+                "enum": [
+                  "izquierda",
+                  "derecha",
+                  "envolvente"
+                ],
+                "description": "Lado del corte en una carga puntual. envolvente: los dos lados."
+              },
+              "puntuales": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "fuerza": {
+                      "type": "number"
+                    },
+                    "unidad_fuerza": {
+                      "type": "string",
+                      "enum": [
+                        "kN",
+                        "kgf",
+                        "t"
+                      ]
+                    },
+                    "distancia": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "null si desde = centro_vano."
+                    },
+                    "unidad_distancia": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "mm",
+                        "cm",
+                        "m",
+                        null
+                      ]
+                    },
+                    "desde": {
+                      "type": "string",
+                      "enum": [
+                        "apoyo_izquierdo",
+                        "apoyo_derecho",
+                        "centro_vano"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "fuerza",
+                    "unidad_fuerza",
+                    "distancia",
+                    "unidad_distancia",
+                    "desde"
+                  ]
+                },
+                "description": "Cargas puntuales fijas. [] si no hay."
+              },
+              "repartidas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "intensidad_inicio": {
+                      "type": "number"
+                    },
+                    "intensidad_fin": {
+                      "type": "number"
+                    },
+                    "unidad_intensidad": {
+                      "type": "string",
+                      "enum": [
+                        "kN/m",
+                        "kgf/m",
+                        "t/m"
+                      ]
+                    },
+                    "todo_el_vano": {
+                      "type": "boolean"
+                    },
+                    "inicio": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "fin": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "unidad_tramo": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "mm",
+                        "cm",
+                        "m",
+                        null
+                      ]
+                    }
+                  },
+                  "required": [
+                    "intensidad_inicio",
+                    "intensidad_fin",
+                    "unidad_intensidad",
+                    "todo_el_vano",
+                    "inicio",
+                    "fin",
+                    "unidad_tramo"
+                  ]
+                },
+                "description": "Cargas repartidas fijas. [] si no hay. Carga uniforme: las dos intensidades iguales. inicio y fin se miden desde el apoyo izquierdo; null con todo_el_vano."
+              },
+              "movil": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "unidad_fuerza": {
+                        "type": "string",
+                        "enum": [
+                          "kN",
+                          "kgf",
+                          "t"
+                        ]
+                      },
+                      "ejes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "fuerza": {
+                              "type": "number"
+                            },
+                            "distancia_al_anterior": {
+                              "type": [
+                                "number",
+                                "null"
+                              ],
+                              "description": "null en el primer eje."
+                            }
+                          },
+                          "required": [
+                            "fuerza",
+                            "distancia_al_anterior"
+                          ]
+                        },
+                        "description": "En orden de marcha: primero el eje delantero."
+                      },
+                      "unidad_distancia": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "mm",
+                          "cm",
+                          "m",
+                          null
+                        ],
+                        "description": "null con un solo eje."
+                      },
+                      "entra_por": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "apoyo_izquierdo",
+                          "apoyo_derecho",
+                          null
+                        ],
+                        "description": "null con un solo eje."
+                      },
+                      "recorrido": {
+                        "type": "string",
+                        "enum": [
+                          "completo",
+                          "tramo"
+                        ],
+                        "description": "tramo solo si la consulta da los límites."
+                      },
+                      "tramo_min": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Posición mínima del eje de la izquierda, desde el apoyo izquierdo. null con completo."
+                      },
+                      "tramo_max": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "unidad_tramo": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "mm",
+                          "cm",
+                          "m",
+                          null
+                        ]
+                      }
+                    },
+                    "required": [
+                      "unidad_fuerza",
+                      "ejes",
+                      "unidad_distancia",
+                      "entra_por",
+                      "recorrido",
+                      "tramo_min",
+                      "tramo_max",
+                      "unidad_tramo"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Carga móvil. null si no hay."
+              }
+            },
+            "required": [
+              "vano",
+              "unidad_vano",
+              "distancia",
+              "unidad_distancia",
+              "desde",
+              "lado",
+              "puntuales",
+              "repartidas",
+              "movil"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Cargas de cálculo, vano y sección. El calculador obtiene el cortante."
+      },
+      "estribo_colocado": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "diametro": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "unidad_diametro": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "mm",
+                  "cm",
+                  null
+                ]
+              },
+              "ramas": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "area_por_metro": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "unidad_area": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "mm2/m",
+                  "cm2/m",
+                  null
+                ]
+              },
+              "separacion": {
+                "type": "number"
+              },
+              "unidad_separacion": {
+                "type": "string",
+                "enum": [
+                  "mm",
+                  "cm",
+                  "m"
+                ]
+              }
+            },
+            "required": [
+              "diametro",
+              "unidad_diametro",
+              "ramas",
+              "area_por_metro",
+              "unidad_area",
+              "separacion",
+              "unidad_separacion"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Estribo que la consulta da como colocado: diámetro y ramas, o área por metro. Activa el dictamen."
+      },
+      "estribo_propuesto": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "diametro": {
+                "type": "number"
+              },
+              "unidad_diametro": {
+                "type": "string",
+                "enum": [
+                  "mm",
+                  "cm"
+                ]
+              },
+              "ramas": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "diametro",
+              "unidad_diametro",
+              "ramas"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Estribo que la consulta propone sin separación. El calculador da la separación."
+      }
+    },
+    "required": [
+      "norma",
+      "alcance_confirmado",
+      "seccion",
+      "canto_util",
+      "recubrimiento",
+      "hormigon",
+      "acero_longitudinal",
+      "acero_estribos",
+      "barras_longitudinales",
+      "area_longitudinal",
+      "cortante",
+      "cargas",
+      "estribo_colocado",
+      "estribo_propuesto"
+    ]
+  }
+}

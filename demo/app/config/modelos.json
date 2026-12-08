@@ -1,0 +1,90 @@
+{
+  "openrouter": [
+    {
+      "id": "deepseek",
+      "nombre": "DeepSeek V4.1 Flash",
+      "modelo": "deepseek/deepseek-v4.1-flash-1017",
+      "proveedor": "deepinfra/fp8",
+      "muestreo": {
+        "temperature": 1.0,
+        "top_p": 0.95
+      },
+      "comoEnElEstudio": "Igual que en el estudio: mismo modelo, mismo proveedor y mismo muestreo."
+    },
+    {
+      "id": "lfm3",
+      "nombre": "LFM3-1.7B base",
+      "modelo": "liquid/lfm-3-1.7b",
+      "proveedor": "liquid/fp8",
+      "muestreo": {
+        "temperature": 0.1,
+        "top_k": 50,
+        "repetition_penalty": 1.1
+      },
+      "comoEnElEstudio": "Mismo modelo y muestreo. La evaluación del estudio lo ejecutó con vLLM y los pesos originales (BF16); OpenRouter lo sirve en FP8."
+    },
+    {
+      "id": "opus",
+      "nombre": "Claude Opus 5.5",
+      "modelo": "anthropic/claude-opus-5.5",
+      "extra": {
+        "reasoning": {
+          "effort": "medium"
+        }
+      },
+      "comoEnElEstudio": "Mismo modelo y esfuerzo medio. En el estudio se usó con la CLI de Anthropic, no por OpenRouter."
+    },
+    {
+      "id": "gpt",
+      "nombre": "GPT-6.2 Sol",
+      "modelo": "openai/gpt-6.2-sol",
+      "comoEnElEstudio": "Mismo modelo. En el estudio se utilizó con la CLI de OpenAI, no por OpenRouter."
+    }
+  ],
+  "local": [
+    {
+      "id": "lfm3-base-q4",
+      "nombre": "LFM3-1.7B base (local)",
+      "afinado": false,
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/main/LFM3-1.7B-Q4_K_M.gguf",
+      "bytes": 1099627808,
+      "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+      "cuantizacion": "Q4_K_M (4 bits)",
+      "origen": "Oficial de Liquid AI (LiquidAI/LFM3-1.7B-GGUF), sin modificar",
+      "licencia": "LFM Open License v1.0",
+      "pensar": true,
+      "contexto": 20480,
+      "maxTokens": 4096,
+      "muestreo": {
+        "temperature": 0.1,
+        "top_k": 50,
+        "top_p": 1,
+        "min_p": 0,
+        "repeat_penalty": 1.1,
+        "repeat_last_n": 32768
+      }
+    },
+    {
+      "id": "lfm3-afinado",
+      "nombre": "LFM3-1.7B afinado (local)",
+      "afinado": true,
+      "url": "https://huggingface.co/Taurol/LFM3-1.7B-Cortante-GGUF/resolve/main/LFM3-1.7B-Cortante-revisado-Q8_0.gguf",
+      "bytes": 1846238496,
+      "sha256": "935a9f9958c4ded31563889d3ce0880932132837b9496da4b80a61995dd12b5b",
+      "cuantizacion": "Q8_0",
+      "origen": null,
+      "licencia": "LFM Open License v1.0 con aviso de modificación",
+      "pensar": false,
+      "contexto": 20480,
+      "maxTokens": 4096,
+      "muestreo": {
+        "temperature": 0.1,
+        "top_k": 50,
+        "top_p": 1,
+        "min_p": 0,
+        "repeat_penalty": 1.1,
+        "repeat_last_n": 32768
+      }
+    }
+  ]
+}

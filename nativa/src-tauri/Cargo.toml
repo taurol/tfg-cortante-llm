@@ -1,0 +1,32 @@
+[package]
+name = "cortante-nativa"
+version = "0.1.0"
+edition = "2021"
+description = "Cortante: la aplicación con el modelo afinado en el dispositivo"
+license = "MIT"
+publish = false
+
+[lib]
+name = "cortante_nativa_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+pruebas = ["tauri-plugin-llama/pruebas"]
+
+[build-dependencies]
+tauri-build = { version = "=2.7.4", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.5", features = [] }
+serde_json = "1.0.154"
+tauri-plugin-llama = { path = "../tauri-plugin-llama" }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2 = "=0.6.5"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+codegen-units = 4
+lto = "thin"

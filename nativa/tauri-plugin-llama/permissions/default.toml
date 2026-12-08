@@ -1,0 +1,6 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Lo que la aplicación necesita del modelo en el dispositivo, incluida la copia de los pesos a su carpeta."
+permissions = ["allow-info", "allow-dispositivo", "allow-cargar", "allow-sacar", "allow-completar", "allow-cancelar", "allow-guardar-estado", "allow-recuperar-estado",
+    "allow-pesos-leer", "allow-pesos-empezar", "allow-pesos-escribir", "allow-pesos-terminar", "allow-pesos-borrar"]

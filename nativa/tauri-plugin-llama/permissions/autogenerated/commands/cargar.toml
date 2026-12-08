@@ -1,0 +1,11 @@
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-cargar"
+description = "Enables the cargar command without any pre-configured scope."
+commands.allow = ["cargar"]
+
+[[permission]]
+identifier = "deny-cargar"
+description = "Denies the cargar command without any pre-configured scope."
+commands.deny = ["cargar"]

@@ -1,0 +1,11 @@
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-pesos-empezar"
+description = "Enables the pesos_empezar command without any pre-configured scope."
+commands.allow = ["pesos_empezar"]
+
+[[permission]]
+identifier = "deny-pesos-empezar"
+description = "Denies the pesos_empezar command without any pre-configured scope."
+commands.deny = ["pesos_empezar"]

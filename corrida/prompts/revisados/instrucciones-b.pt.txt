@@ -1,0 +1,14 @@
+Instruções de trabalho
+
+1. Ler na consulta, com suas unidades: norma, largura, altura, altura útil, concreto, aço longitudinal, aço dos estribos, armadura longitudinal e força cortante de cálculo.
+2. Se a consulta não der a força cortante: ler as cargas, o vão e a seção. Obter a força cortante de cálculo nessa seção.
+3. Se a consulta der um estribo colocado: ler seu diâmetro, seus ramos e seu espaçamento.
+4. Se faltar um dado, ou um dado não fechar com os demais ou com a norma: pedir o esclarecimento. Não calcular.
+5. Se o caso estiver fora do escopo do escritório: dizer isso. Não calcular.
+6. Verificar com a norma pedida, nesta ordem:
+   a. Compressão das bielas. Se não resistir: redimensionar a seção. Mais estribos não resolvem.
+   b. Armadura transversal de cálculo.
+   c. Armadura transversal mínima.
+   d. Armadura exigida: a maior entre b e c.
+   e. Espaçamento máximo entre estribos.
+7. Com estribo colocado: comparar sua armadura por metro com a exigida e seu espaçamento com o máximo. Dizer se atende.

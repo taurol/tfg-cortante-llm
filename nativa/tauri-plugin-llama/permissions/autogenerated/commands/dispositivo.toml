@@ -1,0 +1,11 @@
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-dispositivo"
+description = "Enables the dispositivo command without any pre-configured scope."
+commands.allow = ["dispositivo"]
+
+[[permission]]
+identifier = "deny-dispositivo"
+description = "Denies the dispositivo command without any pre-configured scope."
+commands.deny = ["dispositivo"]

@@ -1,0 +1,11 @@
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-sacar"
+description = "Enables the sacar command without any pre-configured scope."
+commands.allow = ["sacar"]
+
+[[permission]]
+identifier = "deny-sacar"
+description = "Denies the sacar command without any pre-configured scope."
+commands.deny = ["sacar"]

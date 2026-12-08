@@ -1,0 +1,11 @@
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-pesos-terminar"
+description = "Enables the pesos_terminar command without any pre-configured scope."
+commands.allow = ["pesos_terminar"]
+
+[[permission]]
+identifier = "deny-pesos-terminar"
+description = "Denies the pesos_terminar command without any pre-configured scope."
+commands.deny = ["pesos_terminar"]

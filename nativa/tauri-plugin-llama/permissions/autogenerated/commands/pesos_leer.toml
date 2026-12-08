@@ -1,0 +1,11 @@
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-pesos-leer"
+description = "Enables the pesos_leer command without any pre-configured scope."
+commands.allow = ["pesos_leer"]
+
+[[permission]]
+identifier = "deny-pesos-leer"
+description = "Denies the pesos_leer command without any pre-configured scope."
+commands.deny = ["pesos_leer"]
